@@ -1,0 +1,54 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="NovaStream Desktop" Manufacturer="NovaStream" Language="1033"
+           Version="$(Version)" UpgradeCode="{C403DEAF-171A-4B04-AD8A-2898B7608F7E}"
+           Scope="perMachine" InstallerVersion="500">
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer version of NovaStream Desktop is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="mszip" />
+    <Icon Id="NovaStreamIcon" SourceFile="$(IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="NovaStreamIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/pxlvted/NovaStream" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="NovaStream Desktop">
+        <Component Id="DesktopExecutable" Guid="*">
+          <File Id="AppExe" Source="$(PublishDir)\NovaStream.Desktop.exe" KeyPath="yes">
+            <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="NovaStream Desktop"
+                      Description="Connect to your NovaStream music library"
+                      WorkingDirectory="INSTALLFOLDER" Icon="NovaStreamIcon" Advertise="yes" />
+          </File>
+        </Component>
+        <Directory Id="RuntimeFolder" Name="WebView2Runtime">
+          <Component Id="RuntimeAccess" Guid="{C0659DD0-B34C-4ED3-A7EF-8DDFD8F4128E}">
+            <CreateFolder>
+              <PermissionEx Sddl="D:(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)(A;OICI;0x1200a9;;;S-1-15-2-1)(A;OICI;0x1200a9;;;S-1-15-2-2)" />
+            </CreateFolder>
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Desktop" Title="NovaStream Desktop">
+      <ComponentRef Id="DesktopExecutable" />
+      <ComponentRef Id="RuntimeAccess" />
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="RuntimeFiles" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(LicenseRtf)" />
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(PublishDir)\**">
+        <Exclude Files="$(PublishDir)\NovaStream.Desktop.exe" />
+      </Files>
+    </ComponentGroup>
+    <ComponentGroup Id="RuntimeFiles" Directory="RuntimeFolder">
+      <Files Include="$(RuntimeDir)\**" />
+    </ComponentGroup>
+  </Fragment>
+</Wix>

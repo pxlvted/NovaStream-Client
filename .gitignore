@@ -1,0 +1,9 @@
+.build/
+.wix/
+artifacts/
+**/bin/
+**/obj/
+.vs/
+*.user
+*.msi
+*.wixpdb
