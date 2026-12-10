@@ -19,22 +19,13 @@
                       WorkingDirectory="INSTALLFOLDER" Icon="NovaStreamIcon" Advertise="yes" />
           </File>
         </Component>
-        <Directory Id="RuntimeFolder" Name="WebView2Runtime">
-          <Component Id="RuntimeAccess" Guid="{C0659DD0-B34C-4ED3-A7EF-8DDFD8F4128E}">
-            <CreateFolder>
-              <PermissionEx Sddl="D:(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)(A;OICI;0x1200a9;;;S-1-15-2-1)(A;OICI;0x1200a9;;;S-1-15-2-2)" />
-            </CreateFolder>
-          </Component>
-        </Directory>
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
 
     <Feature Id="Desktop" Title="NovaStream Desktop">
       <ComponentRef Id="DesktopExecutable" />
-      <ComponentRef Id="RuntimeAccess" />
       <ComponentGroupRef Id="AppFiles" />
-      <ComponentGroupRef Id="RuntimeFiles" />
     </Feature>
 
     <ui:WixUI Id="WixUI_Minimal" />
@@ -46,9 +37,6 @@
       <Files Include="$(PublishDir)\**">
         <Exclude Files="$(PublishDir)\NovaStream.Desktop.exe" />
       </Files>
-    </ComponentGroup>
-    <ComponentGroup Id="RuntimeFiles" Directory="RuntimeFolder">
-      <Files Include="$(RuntimeDir)\**" />
     </ComponentGroup>
   </Fragment>
 </Wix>

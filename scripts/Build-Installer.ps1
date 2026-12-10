@@ -3,8 +3,7 @@ param(
     [ValidateSet('x64', 'arm64')]
     [string]$Architecture = 'x64',
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string]$Version = '1.0.0',
-    [string]$RuntimeCab,
+    [string]$Version = '2.0.0',
     [string]$DotNet = 'dotnet',
     [string]$Wix = 'wix',
     [switch]$Bootstrap
@@ -31,12 +30,6 @@ $buildRoot = [IO.Path]::GetFullPath((Join-Path $repo '.build'))
 $work = Join-Path $buildRoot ("installer-$Architecture-" + [Guid]::NewGuid().ToString('N'))
 $outputDir = Join-Path $repo 'artifacts'
 New-Item -ItemType Directory -Force $work, $outputDir | Out-Null
-
-$runtimeVersion = '158.0.4370.61'
-$downloadIds = @{
-    x64 = 'fb04cb1e-4719-4b6d-adbd-c0733f160944'
-    arm64 = '5e31a020-6f0a-4ceb-90aa-6683dcde6615'
-}
 
 function Assert-MicrosoftSignature([string]$Path) {
     $signature = Get-AuthenticodeSignature -FilePath $Path
@@ -94,50 +87,6 @@ try {
         }
     }
 
-    if (!$RuntimeCab) {
-        $cabName = "Microsoft.WebView2.FixedVersionRuntime.$runtimeVersion.$Architecture.cab"
-        $cachedCab = Join-Path $buildRoot $cabName
-        if ($Bootstrap -and (Test-Path -LiteralPath $cachedCab)) {
-            $RuntimeCab = $cachedCab
-        }
-        else {
-            Write-Host "Downloading WebView2 for $Architecture..."
-            $RuntimeCab = Join-Path $work $cabName
-            $downloadId = $downloadIds[$Architecture]
-            Invoke-WebRequest -UseBasicParsing "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/$downloadId/$cabName" -OutFile $RuntimeCab
-            if ($Bootstrap) {
-                Assert-MicrosoftSignature $RuntimeCab
-                Move-Item -LiteralPath $RuntimeCab -Destination $cachedCab -Force
-                $RuntimeCab = $cachedCab
-            }
-        }
-    }
-
-    $RuntimeCab = (Resolve-Path -LiteralPath $RuntimeCab).Path
-    Assert-MicrosoftSignature $RuntimeCab
-    $expanded = Join-Path $work 'expanded'
-    New-Item -ItemType Directory $expanded | Out-Null
-    & expand.exe $RuntimeCab '-F:*' $expanded | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "WebView2 extraction failed ($LASTEXITCODE)." }
-
-    $runtimeExe = @(Get-ChildItem -LiteralPath $expanded -Recurse -File -Filter 'msedgewebview2.exe')
-    if ($runtimeExe.Count -ne 1) { throw 'The WebView2 archive must contain one runtime executable.' }
-    Assert-MicrosoftSignature $runtimeExe[0].FullName
-    if ($runtimeExe[0].VersionInfo.FileVersion -ne $runtimeVersion) {
-        throw "Expected WebView2 runtime $runtimeVersion. Got $($runtimeExe[0].VersionInfo.FileVersion)."
-    }
-    $reader = New-Object IO.BinaryReader ($runtimeExe[0].OpenRead())
-    try {
-        $reader.BaseStream.Position = 0x3c
-        $reader.BaseStream.Position = $reader.ReadInt32() + 4
-        $runtimeMachine = $reader.ReadUInt16()
-    }
-    finally { $reader.Dispose() }
-    $expectedMachine = @{ x64 = 0x8664; arm64 = 0xAA64 }
-    if ($runtimeMachine -ne $expectedMachine[$Architecture]) {
-        throw "The WebView2 archive does not match $Architecture."
-    }
-
     $publish = Join-Path $work 'publish'
     $publishArgs = @(
         'publish', $project, '-c', 'Release', '-r', "win-$Architecture", '--self-contained',
@@ -155,7 +104,7 @@ try {
     $wixArgs = @(
         'build', (Join-Path $repo 'installer\NovaStream.wxs'), '-arch', $Architecture,
         '-ext', 'WixToolset.UI.wixext', '-pdbtype', 'none', '-out', $msi,
-        '-d', "Version=$Version", '-d', "PublishDir=$publish", '-d', "RuntimeDir=$($runtimeExe[0].DirectoryName)",
+        '-d', "Version=$Version", '-d', "PublishDir=$publish",
         '-d', "LicenseRtf=$licenseRtf", '-d', "IconPath=$(Join-Path $project 'Assets\NovaStream.ico')"
     )
     Write-Host "Packaging the $Architecture MSI..."

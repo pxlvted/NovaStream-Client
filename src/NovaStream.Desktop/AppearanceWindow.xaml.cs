@@ -40,7 +40,7 @@ public partial class AppearanceWindow : Window
         var accent = AccentInput.Text.Trim();
         if (accent.Length > 0 && !DesktopSettings.IsAccent(accent))
         {
-            Validation.Text = "Enter a six-digit hex color such as #F13A4C, or select Website.";
+            Validation.Text = "Enter a six-digit hex color such as #F13A4C, or select Default.";
             Validation.Visibility = Visibility.Visible;
             AccentInput.Focus();
             return;

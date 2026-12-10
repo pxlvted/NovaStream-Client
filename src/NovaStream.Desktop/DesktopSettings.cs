@@ -24,6 +24,7 @@ internal sealed record DesktopSettings
     public int Zoom { get; init; } = 100;
     public int SidebarWidth { get; init; } = 240;
     public bool ReduceMotion { get; init; }
+    public Dictionary<string, double> ServerVolumes { get; init; } = [];
 
     internal static bool IsAccent(string value) => Regex.IsMatch(value, @"\A#[0-9a-fA-F]{6}\z");
 
@@ -41,7 +42,8 @@ internal sealed record DesktopSettings
                 Density = Enum.IsDefined(settings.Density) ? settings.Density : Density.Comfortable,
                 Accent = settings.Accent is { } accent && IsAccent(accent) ? accent : "",
                 Zoom = Math.Clamp(settings.Zoom, 85, 125),
-                SidebarWidth = Math.Clamp(settings.SidebarWidth, 180, 320)
+                SidebarWidth = Math.Clamp(settings.SidebarWidth, 180, 320),
+                ServerVolumes = settings.ServerVolumes ?? []
             };
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
@@ -66,12 +68,11 @@ internal sealed record DesktopSettings
         }
     }
 
-    internal string? PageTheme => Theme switch
+    internal bool IsLight => Theme switch
     {
-        ColorTheme.Windows => WindowsUsesLightTheme ? "light" : "dark",
-        ColorTheme.Light => "light",
-        ColorTheme.Dark => "dark",
-        _ => null
+        ColorTheme.Windows => WindowsUsesLightTheme,
+        ColorTheme.Light => true,
+        _ => false
     };
 
     private static bool WindowsUsesLightTheme =>
@@ -80,24 +81,27 @@ internal sealed record DesktopSettings
 
     internal void ApplyShellTheme()
     {
-        var light = PageTheme == "light";
-        var accent = Accent.Length > 0 ? Accent : light ? "#B91F32" : "#FF3D45";
+        var light = IsLight;
+        var accent = Accent.Length > 0 ? Accent : light ? "#BC1838" : "#FF536D";
         var accentColor = (Color)ColorConverter.ConvertFromString(accent);
-        SetBrush("Background", light ? "#F6F5F3" : "#101010");
-        SetBrush("Panel", light ? "#FFFFFF" : "#181818");
-        SetBrush("Input", light ? "#F1EEEB" : "#222222");
-        SetBrush("Border", light ? "#D0C8C4" : "#383838");
-        SetBrush("Text", light ? "#211E1C" : "#F7F7F7");
-        SetBrush("Muted", light ? "#605B57" : "#B6B0B0");
+        SetBrush("Background", light ? "#F0EDF2" : "#101015");
+        SetBrush("Panel", light ? "#FCFAFD" : "#1A191F");
+        SetBrush("Input", light ? "#F0EBF1" : "#24232C");
+        SetBrush("Hover", light ? "#E9E2EB" : "#2B2934");
+        SetBrush("Border", light ? "#DDD4E0" : "#34313E");
+        SetBrush("Text", light ? "#251E2A" : "#F7F3FA");
+        SetBrush("Muted", light ? "#62596A" : "#AAA2B3");
         SetBrush("Error", light ? "#A81929" : "#FF9D9D");
         SetBrush("Accent", accent);
         SetBrush("AccentText", ContrastText(accentColor));
-        Application.Current.Resources["ConnectionGlow"] =
-            Color.FromRgb(Mix(accentColor.R, light), Mix(accentColor.G, light), Mix(accentColor.B, light));
-        Application.Current.Resources["ConnectionBackground"] = (Color)ColorConverter.ConvertFromString(light ? "#F6F5F3" : "#101010");
+        var gradient = new LinearGradientBrush(
+            Color.FromRgb(Mix(accentColor.R, light), Mix(accentColor.G, light), Mix(accentColor.B, light)),
+            (Color)ColorConverter.ConvertFromString(light ? "#F9F3FB" : "#1C1926"), 20);
+        gradient.Freeze();
+        Application.Current.Resources["HeroBrush"] = gradient;
     }
 
-    private static byte Mix(byte channel, bool light) => (byte)(channel * .15 + (light ? 0.85 * 246 : 0.85 * 16));
+    private static byte Mix(byte channel, bool light) => (byte)(channel * .25 + (light ? .75 * 246 : .75 * 24));
 
     private static void SetBrush(string name, string hex) =>
         Application.Current.Resources[name + "Brush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));

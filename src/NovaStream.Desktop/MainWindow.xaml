@@ -1,61 +1,300 @@
 <Window x:Class="NovaStream.Desktop.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NovaStream.Desktop"
         Style="{StaticResource {x:Type Window}}"
-        Title="NovaStream" Icon="Assets/NovaStream.ico" Width="1270" Height="850" MinWidth="530" MinHeight="460"
+        Title="NovaStream" Icon="Assets/NovaStream.ico" Width="1280" Height="840" MinWidth="850" MinHeight="590"
         WindowStartupLocation="CenterScreen" Loaded="WindowLoaded" PreviewKeyDown="WindowKeyDown">
-  <Grid>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="*" />
-    </Grid.RowDefinitions>
-    <Border Padding="14,5" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
-      <DockPanel LastChildFill="True">
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-          <Button x:Name="ReloadButton" Click="ReloadClicked" IsEnabled="False" ToolTip="Reload (Ctrl+R)" Content="Reload" />
-          <Button x:Name="ServerButton" Click="ServerClicked" Margin="7,0,0,0" ToolTip="Server (Ctrl+L)" Content="Server" />
-          <Button Click="AppearanceClicked" Margin="7,0,0,0" ToolTip="Appearance (Ctrl+,)" Content="Appearance" />
+  <Window.Resources>
+    <DataTemplate x:Key="TrackRow">
+      <Grid MinHeight="{DynamicResource TrackHeight}" Margin="5,1">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="1.4*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="55" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Button Grid.Column="0" Click="TrackPlayClicked" Style="{StaticResource Quiet}" Padding="8,2"
+                AutomationProperties.Name="Play track" ToolTip="Play track">
+          <TextBlock Text="&#xE768;" Style="{StaticResource Glyph}" FontSize="13" />
+        </Button>
+        <local:AlbumArt Grid.Column="1" Width="37" Height="37" SourcePath="{Binding Art}" Margin="1,0,11,0" />
+        <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,8,0">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding Artist}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
         </StackPanel>
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,12,0">
-          <Image Source="Assets/logo.png" Width="21" Height="21" Margin="0,0,8,0" />
-          <TextBlock Text="NovaStream" FontWeight="SemiBold" VerticalAlignment="Center" />
-        </StackPanel>
-        <TextBlock x:Name="ServerIndicator" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"
-                   TextWrapping="NoWrap" VerticalAlignment="Center" Margin="0,0,12,0" />
-      </DockPanel>
-    </Border>
-    <Grid x:Name="BrowserHost" Grid.Row="1" Visibility="Collapsed" />
-    <Grid x:Name="ConnectionPage" Grid.Row="1">
-      <Grid.Background>
-        <RadialGradientBrush GradientOrigin=".5,.15" Center=".5,.2" RadiusX=".66" RadiusY=".72">
-          <GradientStop Color="{DynamicResource ConnectionGlow}" Offset="0" />
-          <GradientStop Color="{DynamicResource ConnectionBackground}" Offset="1" />
-        </RadialGradientBrush>
-      </Grid.Background>
-      <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Border Width="458" Padding="32" Margin="16,30" HorizontalAlignment="Center" VerticalAlignment="Center"
-                Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1" CornerRadius="16">
-          <StackPanel>
-            <Image Source="Assets/logo.png" Width="56" Height="56" HorizontalAlignment="Left" Margin="0,0,0,14" />
-            <TextBlock Text="Connect to NovaStream" FontFamily="Segoe UI Variable Display, Segoe UI"
-                       FontSize="30" FontWeight="Bold" TextWrapping="Wrap" />
-            <TextBlock Text="Enter the address of your NovaStream server. You can sign in or create an account once connected."
-                       Style="{StaticResource Muted}" Margin="0,10,0,20" />
-            <Label Target="{Binding ElementName=ServerAddress}" Content="_Server address" Padding="0,0,0,6"
-                   Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" />
-            <TextBox x:Name="ServerAddress" MaxLength="2048" AutomationProperties.Name="Server address" />
-            <TextBlock Text="For example, https://music.example.com" Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" />
-            <TextBlock x:Name="ConnectionStatus" TextWrapping="Wrap" Margin="0,12,0,0"
-                       AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-              <Button x:Name="BackButton" Click="BackClicked" Content="_Back" Margin="0,0,8,0" Visibility="Collapsed" />
-              <Button x:Name="ConnectButton" Click="ConnectClicked" Content="_Connect" MinWidth="112" IsDefault="True"
-                      Style="{StaticResource Primary}" />
-            </StackPanel>
+        <TextBlock Grid.Column="3" Text="{Binding Album}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" FontSize="12" Margin="0,0,8,0" />
+        <TextBlock Grid.Column="4" Text="{Binding Duration}" Foreground="{DynamicResource MutedBrush}"
+                   VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="12" />
+        <Button Grid.Column="5" Click="TrackMenuClicked" Style="{StaticResource Quiet}" Content="···" FontSize="19"
+                AutomationProperties.Name="Track actions" ToolTip="Track actions" Padding="9,0" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="MusicCard">
+      <Button Click="CardClicked" Style="{StaticResource Nav}" Margin="0,0,7,4" Padding="7" Width="156">
+        <Grid Width="140">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="43" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+          <local:AlbumArt Width="40" Height="40" SourcePath="{Binding Art}" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0">
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource MutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
           </StackPanel>
-        </Border>
-      </ScrollViewer>
+        </Grid>
+      </Button>
+    </DataTemplate>
+    <DataTemplate x:Key="LargeMusicCard">
+      <Button Click="CardClicked" Style="{StaticResource Nav}" Margin="0,0,8,4" Padding="8" Width="145">
+        <StackPanel Width="127">
+          <local:AlbumArt Width="127" Height="100" SourcePath="{Binding Art}" />
+          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,6,0,1" />
+          <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource MutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="HorizontalCards"><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+  </Window.Resources>
+
+  <Grid>
+    <Grid x:Name="ConnectionPage">
+      <Border Width="810" MaxHeight="520" Margin="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+              Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="16">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+          <Border Background="{DynamicResource HeroBrush}" CornerRadius="15,0,0,15" Padding="30">
+            <StackPanel VerticalAlignment="Center">
+              <Border CornerRadius="14" Width="60" Height="60" HorizontalAlignment="Left" ClipToBounds="True" Background="#17131E">
+                <Image Source="Assets/logo.png" Width="56" Height="56" />
+              </Border>
+              <TextBlock Text="NovaStream" FontSize="34" FontWeight="Bold" Margin="0,18,0,6" />
+              <TextBlock Text="Your music library, on Windows." Style="{StaticResource Muted}" FontSize="16" />
+            </StackPanel>
+          </Border>
+          <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="ConnectionForm" Margin="30,24">
+              <TextBlock x:Name="AuthTitle" Text="Sign in to your server" FontSize="26" FontWeight="Bold" Margin="0,0,0,4" />
+              <TextBlock Text="Use the server address provided by your NovaStream host." Style="{StaticResource Muted}" Margin="0,0,0,15" />
+              <Label Target="{Binding ElementName=ServerAddress}" Content="_Server address" Foreground="{DynamicResource TextBrush}" Padding="0,0,0,4" />
+              <TextBox x:Name="ServerAddress" MaxLength="2048" AutomationProperties.Name="Server address" />
+              <Label Target="{Binding ElementName=UsernameInput}" Content="_Username" Foreground="{DynamicResource TextBrush}" Padding="0,10,0,4" />
+              <TextBox x:Name="UsernameInput" MaxLength="32" AutomationProperties.Name="Username" />
+              <Label Target="{Binding ElementName=PasswordInput}" Content="_Password" Foreground="{DynamicResource TextBrush}" Padding="0,10,0,4" />
+              <PasswordBox x:Name="PasswordInput" MaxLength="72" AutomationProperties.Name="Password" />
+              <TextBlock x:Name="ConnectionStatus" TextWrapping="Wrap" Margin="0,9,0,0" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
+              <DockPanel Margin="0,14,0,0" LastChildFill="False">
+                <Button x:Name="ModeButton" DockPanel.Dock="Left" Click="AuthModeClicked" Style="{StaticResource Quiet}" Content="Create an account" />
+                <Button x:Name="ConnectButton" DockPanel.Dock="Right" Click="ConnectClicked" IsDefault="True"
+                        Style="{StaticResource Primary}" Content="_Sign in" MinWidth="96" />
+                <Button x:Name="CancelConnection" DockPanel.Dock="Right" Click="CancelConnectionClicked" Content="Back" Margin="0,0,7,0" Visibility="Collapsed" />
+              </DockPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <Grid x:Name="Workspace" Visibility="Collapsed" Margin="8,4,8,8">
+      <Grid.LayoutTransform><ScaleTransform x:Name="InterfaceScale" /></Grid.LayoutTransform>
+      <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition x:Name="SidebarColumn" Width="240" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Border Grid.Column="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+              BorderThickness="1" CornerRadius="12" Margin="0,0,7,0" Padding="11">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+          <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="7,6,0,18">
+              <Image Source="Assets/logo.png" Width="32" Height="32" Margin="0,0,8,0" />
+              <TextBlock Text="NovaStream" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button x:Name="HomeNav" Click="HomeClicked" Style="{StaticResource Nav}" Margin="0,0,0,3">
+              <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" Style="{StaticResource Glyph}" Margin="0,0,12,0" /><TextBlock Text="Home" /></StackPanel>
+            </Button>
+            <Button x:Name="SearchNav" Click="SearchPageClicked" Style="{StaticResource Nav}" Margin="0,0,0,3">
+              <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" Margin="0,0,12,0" /><TextBlock Text="Search" /></StackPanel>
+            </Button>
+            <Button x:Name="LibraryNav" Click="LibraryClicked" Style="{StaticResource Nav}">
+              <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8F1;" Style="{StaticResource Glyph}" Margin="0,0,12,0" /><TextBlock Text="Saved tracks" /></StackPanel>
+            </Button>
+          </StackPanel>
+          <DockPanel Grid.Row="1" Margin="4,17,1,7" LastChildFill="True">
+            <Button DockPanel.Dock="Right" Click="PlaylistMenuClicked" Style="{StaticResource Quiet}" Content="+" FontSize="18"
+                    ToolTip="Create or import a playlist" AutomationProperties.Name="Create or import a playlist" Padding="8,0" MinHeight="30" />
+            <TextBlock Text="Your playlists" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+          </DockPanel>
+          <ListBox x:Name="PlaylistList" Grid.Row="2" Style="{StaticResource TrackList}" SelectionChanged="SidebarSelectionChanged"
+                   AutomationProperties.Name="Your playlists">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="6,4">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="42" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                  <local:AlbumArt Width="36" Height="36" HorizontalAlignment="Left" SourcePath="{Binding CoverUrl}" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource MutedBrush}" FontSize="11" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+      <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+              BorderThickness="1" CornerRadius="12">
+        <Grid Margin="17,11,17,8">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+              <Button Click="AppearanceClicked" ToolTip="Appearance (Ctrl+,)" AutomationProperties.Name="Appearance" Style="{StaticResource Quiet}">
+                <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" />
+              </Button>
+              <Button x:Name="AccountButton" Click="AccountClicked" ToolTip="Account and server" Padding="10,4" MaxWidth="150" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,9,0">
+              <Button x:Name="BackNav" Click="BackClicked" Content="‹" FontSize="22" Style="{StaticResource Quiet}" ToolTip="Back (Alt+Left)" AutomationProperties.Name="Go back" />
+              <Button x:Name="ForwardNav" Click="ForwardClicked" Content="›" FontSize="22" Style="{StaticResource Quiet}" ToolTip="Forward (Alt+Right)" AutomationProperties.Name="Go forward" />
+            </StackPanel>
+            <Grid HorizontalAlignment="Stretch" MaxWidth="470">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+              <TextBox x:Name="SearchInput" KeyDown="SearchKeyDown" MaxLength="100" AutomationProperties.Name="Search music"
+                       ToolTip="Search tracks, artists, and albums (Ctrl+F)" />
+              <TextBlock Text="Search tracks, artists, or albums" Margin="11,0,4,0" VerticalAlignment="Center"
+                         Foreground="{DynamicResource MutedBrush}" IsHitTestVisible="False">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Text, ElementName=SearchInput}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+              <Button Grid.Column="1" Click="SearchClicked" Margin="6,0,0,0" Style="{StaticResource Quiet}" ToolTip="Search" AutomationProperties.Name="Submit search">
+                <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" />
+              </Button>
+            </Grid>
+          </DockPanel>
+          <Border Grid.Row="1" Background="{DynamicResource HeroBrush}" CornerRadius="11" Padding="17,14" Margin="0,12,0,9">
+            <DockPanel>
+              <local:AlbumArt x:Name="HeroArt" DockPanel.Dock="Left" Width="89" Height="89" Margin="0,0,15,0" Visibility="Collapsed" />
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="PageKind" Foreground="{DynamicResource MutedBrush}" FontSize="11" FontWeight="SemiBold" />
+                <TextBlock x:Name="PageTitle" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="34"
+                           FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="0,2,0,2" />
+                <TextBlock x:Name="PageDescription" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <DockPanel x:Name="PageActions" Grid.Row="2" Margin="0,0,0,8" Visibility="Collapsed" LastChildFill="False">
+            <Button x:Name="PlayPageButton" Click="PlayPageClicked" Style="{StaticResource Primary}" Content="▶  Play" MinWidth="79" Margin="0,0,5,0" />
+            <Button x:Name="ShufflePageButton" Click="ShufflePageClicked" Content="Shuffle" Margin="0,0,5,0" />
+            <Button x:Name="EditPlaylistButton" Click="PlaylistActionsClicked" Content="Playlist options" Margin="0,0,5,0" />
+            <Button x:Name="SaveAlbumButton" Click="SaveAlbumClicked" Content="Save album" />
+          </DockPanel>
+          <StackPanel Grid.Row="3" x:Name="CardArea" Visibility="Collapsed" Margin="0,0,0,6">
+            <TextBlock x:Name="CardHeading" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+              <ItemsControl x:Name="FeaturedCards" ItemsPanel="{StaticResource HorizontalCards}" ItemTemplate="{StaticResource MusicCard}" />
+            </ScrollViewer>
+            <TextBlock x:Name="SecondCardHeading" Style="{StaticResource SectionTitle}" Margin="0,5,0,2" />
+            <ScrollViewer x:Name="SecondCardScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+              <ItemsControl x:Name="SecondCards" ItemsPanel="{StaticResource HorizontalCards}" ItemTemplate="{StaticResource MusicCard}" />
+            </ScrollViewer>
+          </StackPanel>
+          <TextBlock Grid.Row="4" x:Name="TrackHeading" Style="{StaticResource SectionTitle}" Margin="0,3,0,5" />
+          <ListBox Grid.Row="5" x:Name="TrackList" Style="{StaticResource TrackList}" ItemTemplate="{StaticResource TrackRow}"
+                   MouseDoubleClick="TrackDoubleClicked" KeyDown="TrackKeyDown" AutomationProperties.Name="Tracks" />
+          <TextBlock Grid.Row="5" x:Name="EmptyMessage" Style="{StaticResource Muted}" VerticalAlignment="Top" Margin="5,8,0,0"
+                     IsHitTestVisible="False" />
+          <TextBlock Grid.Row="6" x:Name="WorkspaceStatus" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                     AutomationProperties.LiveSetting="Polite" Margin="0,3,0,0" Visibility="Collapsed" />
+        </Grid>
+      </Border>
+      <Border x:Name="QueuePanel" Grid.Column="2" Width="247" Visibility="Collapsed" Background="{DynamicResource PanelBrush}"
+              BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Margin="7,0,0,0" Padding="11">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" Margin="3,0,0,8">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Queue" FontSize="19" FontWeight="Bold" />
+              <TextBlock x:Name="QueueCount" Text="0 tracks" Style="{StaticResource Muted}" />
+            </StackPanel>
+            <Button HorizontalAlignment="Right" VerticalAlignment="Top" Click="QueueClicked" Content="×" FontSize="19"
+                    Style="{StaticResource Quiet}" AutomationProperties.Name="Close queue" />
+          </Grid>
+          <ListBox x:Name="QueueList" Style="{StaticResource TrackList}" MouseDoubleClick="QueueDoubleClicked" KeyDown="QueueKeyDown"
+                   AutomationProperties.Name="Playback queue">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Button Click="QueuedTrackClicked" Style="{StaticResource Nav}" Padding="4">
+                  <DockPanel>
+                    <local:AlbumArt DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,7,0" SourcePath="{Binding Art}" />
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Artist}" Foreground="{DynamicResource MutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DockPanel>
+                </Button>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+      <Border Grid.Row="1" Grid.ColumnSpan="3" Background="{DynamicResource PanelBrush}" CornerRadius="12"
+              BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,7,0,0" Padding="12,6">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="1.35*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+          <DockPanel VerticalAlignment="Center" Margin="0,0,7,0">
+            <local:AlbumArt x:Name="NowCover" DockPanel.Dock="Left" Width="51" Height="51" Margin="0,0,10,0" />
+            <Button x:Name="FavoriteButton" DockPanel.Dock="Right" Click="FavoriteClicked" Style="{StaticResource Quiet}" Content="♡" FontSize="22"
+                    AutomationProperties.Name="Toggle favorite" ToolTip="Toggle favorite" Padding="6,0" IsEnabled="False" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock x:Name="NowTitle" Text="Nothing playing" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="NowDetail" Text="Choose a track" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DockPanel>
+          <StackPanel Grid.Column="1">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+              <Button x:Name="RepeatButton" Click="RepeatClicked" Style="{StaticResource Quiet}" ToolTip="Repeat queue" AutomationProperties.Name="Repeat queue">
+                <TextBlock Text="&#xE8EE;" Style="{StaticResource Glyph}" FontSize="14" />
+              </Button>
+              <Button x:Name="PreviousButton" Click="PreviousClicked" Style="{StaticResource Quiet}" ToolTip="Previous track" AutomationProperties.Name="Previous track">
+                <TextBlock Text="&#xE892;" Style="{StaticResource Glyph}" />
+              </Button>
+              <Button x:Name="PlayButton" Click="TogglePlayClicked" Style="{StaticResource Primary}" Width="42" Height="37" Padding="4"
+                      ToolTip="Play or pause (Space)" AutomationProperties.Name="Play or pause">
+                <TextBlock x:Name="PlayGlyph" Text="&#xE768;" Style="{StaticResource Glyph}" FontSize="15" />
+              </Button>
+              <Button x:Name="NextButton" Click="NextClicked" Style="{StaticResource Quiet}" ToolTip="Next track" AutomationProperties.Name="Next track">
+                <TextBlock Text="&#xE893;" Style="{StaticResource Glyph}" />
+              </Button>
+            </StackPanel>
+            <Grid Margin="0,2,0,1">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="37" /><ColumnDefinition Width="*" /><ColumnDefinition Width="42" /></Grid.ColumnDefinitions>
+              <TextBlock x:Name="PositionLabel" Text="0:00" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center" />
+              <Slider Grid.Column="1" x:Name="Seek" Style="{StaticResource PlayerSlider}" IsSnapToTickEnabled="False" IsMoveToPointEnabled="True" Minimum="0" Maximum="1"
+                      ValueChanged="SeekChanged" AutomationProperties.Name="Playback position" />
+              <TextBlock Grid.Column="2" x:Name="DurationLabel" Text="0:00" Foreground="{DynamicResource MutedBrush}" FontSize="11"
+                         HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0">
+            <Button x:Name="QueueButton" Click="QueueClicked" Style="{StaticResource Quiet}" ToolTip="Show queue" AutomationProperties.Name="Show queue">
+              <TextBlock Text="&#xE8FD;" Style="{StaticResource Glyph}" />
+            </Button>
+            <TextBlock Text="&#xE767;" Style="{StaticResource Glyph}" Margin="2,0,5,0" />
+            <Slider x:Name="Volume" Style="{StaticResource PlayerSlider}" Width="70" Minimum="0" Maximum="1" Value=".8" TickFrequency=".025" IsMoveToPointEnabled="True"
+                    ValueChanged="VolumeChanged" AutomationProperties.Name="Volume" />
+          </StackPanel>
+        </Grid>
+      </Border>
     </Grid>
   </Grid>
 </Window>

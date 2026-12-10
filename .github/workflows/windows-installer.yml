@@ -9,7 +9,7 @@ on:
     inputs:
       version:
         description: MSI version (major.minor.patch)
-        default: '1.0.0'
+        default: '2.0.0'
         required: true
         type: string
 
@@ -24,7 +24,7 @@ jobs:
       matrix:
         architecture: [x64, arm64]
     env:
-      NOVASTREAM_VERSION: ${{ inputs.version || (github.ref_type == 'tag' && github.ref_name) || '1.0.0' }}
+      NOVASTREAM_VERSION: ${{ inputs.version || (github.ref_type == 'tag' && github.ref_name) || '2.0.0' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -35,7 +35,7 @@ jobs:
       - name: Install WiX
         shell: pwsh
         run: |
-          dotnet tool install wix --version 6.0.2 --tool-path .build/wix
+          dotnet tool install wix --version 6.0.2 --tool-path .build/wix --allow-roll-forward
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./.build/wix/wix.exe extension add -g WixToolset.UI.wixext/6.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

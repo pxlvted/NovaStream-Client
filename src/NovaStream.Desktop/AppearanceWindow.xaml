@@ -9,14 +9,14 @@
     <TextBlock Text="Changes apply to NovaStream on this Windows account." Style="{StaticResource Muted}" Margin="0,4,0,18" />
     <TextBlock Text="Theme" FontWeight="SemiBold" />
     <StackPanel x:Name="Themes" Orientation="Horizontal" Margin="0,7,0,16">
-      <RadioButton Content="Website" GroupName="Theme" Margin="0,0,18,0" />
+      <RadioButton Content="NovaStream" GroupName="Theme" Margin="0,0,18,0" />
       <RadioButton Content="Windows" GroupName="Theme" Margin="0,0,18,0" />
       <RadioButton Content="Dark" GroupName="Theme" Margin="0,0,18,0" />
       <RadioButton Content="Light" GroupName="Theme" />
     </StackPanel>
     <TextBlock Text="Accent color" FontWeight="SemiBold" />
     <WrapPanel Margin="0,7,0,9">
-      <Button Content="Website" Click="AccentClicked" Tag="" Margin="0,0,6,0" />
+      <Button Content="Default" Click="AccentClicked" Tag="" Margin="0,0,6,0" />
       <Button Content="Red" Click="AccentClicked" Tag="#F13A4C" Foreground="#FF8D9A" Background="#441D27" Margin="0,0,6,0" />
       <Button Content="Green" Click="AccentClicked" Tag="#29BE74" Foreground="#7FE3A8" Background="#153728" Margin="0,0,6,0" />
       <Button Content="Blue" Click="AccentClicked" Tag="#5895FF" Foreground="#A7C6FF" Background="#1D2C50" Margin="0,0,6,0" />
@@ -26,7 +26,7 @@
       <Label Content="_Custom hex" Target="{Binding ElementName=AccentInput}" Foreground="{DynamicResource TextBrush}"
              VerticalAlignment="Center" Padding="0,0,12,0" />
       <TextBox x:Name="AccentInput" MaxLength="7" AutomationProperties.Name="Custom accent hex"
-               ToolTip="Enter a six-digit hex color such as #F13A4C. Leave blank to use the website accent." />
+               ToolTip="Enter a six-digit hex color such as #F13A4C. Leave blank to use the default accent." />
     </DockPanel>
     <TextBlock Text="Library density" FontWeight="SemiBold" />
     <StackPanel Orientation="Horizontal" Margin="0,7,0,16">
