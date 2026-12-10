@@ -67,13 +67,13 @@ public partial class MainWindow
         return button;
     }
 
-    private static ImageSource MediaIcon(string glyph)
+    private static ImageSource MediaIcon(string glyph, bool outline = true)
     {
         var drawing = new DrawingVisual();
         using (var context = drawing.RenderOpen())
         {
             var text = new FormattedText(glyph, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                new Typeface("Segoe MDL2 Assets"), 15, Brushes.White, 1);
+                new Typeface(outline ? "Segoe MDL2 Assets" : "Segoe UI, Segoe UI Symbol"), glyph.Length > 2 ? 10 : 15, Brushes.White, 1);
             context.DrawText(text, new Point(2, 1));
         }
         var image = new DrawingImage(drawing.Drawing);
@@ -254,8 +254,7 @@ public partial class MainWindow
 
     private void QueueClicked(object sender, RoutedEventArgs e)
     {
-        QueuePanel.Visibility = QueuePanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        SetNavSelection(QueueButton, QueuePanel.IsVisible);
+        SetQueueVisible(QueuePanel.Visibility != Visibility.Visible);
     }
 
     private async void QueuedTrackClicked(object sender, RoutedEventArgs e)
@@ -301,6 +300,7 @@ public partial class MainWindow
         NowTitle.Text = track.Name;
         NowDetail.Text = track.PlayableId.HasValue ? track.Artist : "Preparing on server…";
         NowCover.SourcePath = track.Art;
+        UpdateBackdropArtwork();
         UpdateQueue();
         ResetTimeline();
 
@@ -325,10 +325,13 @@ public partial class MainWindow
                     return;
                 loadingTrack = false;
                 NowDetail.Text = prepared.Artist;
+                NowCover.SourcePath = prepared.Art;
+                UpdateBackdropArtwork();
                 if (player.NaturalDuration.HasTimeSpan)
                     player.Position = TimeSpan.FromSeconds(Math.Clamp(position, 0,
                         Math.Max(0, player.NaturalDuration.TimeSpan.TotalSeconds - .25)));
                 SetPlaying(autoplay);
+                UpdateAnalysis();
                 TickPlayback();
                 _ = PrepareNextTrackAsync(current, queue, index, token);
             };
@@ -373,6 +376,7 @@ public partial class MainWindow
         else
             audio?.Pause();
         UpdatePlaybackControls();
+        UpdateAnalysis();
     }
 
     private async Task PrepareNextTrackAsync(NovaApi current, Track[] currentQueue, int index, CancellationToken token)
@@ -426,7 +430,7 @@ public partial class MainWindow
     {
         FavoriteButton.IsEnabled = CurrentTrack is not null;
         var favorite = CurrentTrack is { } track && favorites.ContainsKey(track.Key);
-        FavoriteButton.Content = favorite ? "♥" : "♡";
+        FavoriteIcon.Key = favorite ? "Favorited" : "Favorite";
         FavoriteButton.ToolTip = favorite ? "Remove from Favorites" : "Add to Favorites";
         AutomationProperties.SetName(FavoriteButton, FavoriteButton.ToolTip.ToString()!);
     }
@@ -436,11 +440,11 @@ public partial class MainWindow
         PlayButton.IsEnabled = !loadingTrack && queue.Length > 0;
         PreviousButton.IsEnabled = queueIndex >= 0;
         NextButton.IsEnabled = queueIndex + 1 < queue.Length || (repeat && queue.Length > 0);
-        PlayGlyph.Text = playing ? "\uE769" : "\uE768";
+        PlayGlyph.Key = playing ? "Pause" : "Play";
         if (taskbarToggle is not null)
         {
             taskbarToggle.IsEnabled = PlayButton.IsEnabled;
-            taskbarToggle.ImageSource = MediaIcon(PlayGlyph.Text);
+            taskbarToggle.ImageSource = TaskbarIcon(PlayGlyph.Key, playing ? "\uE769" : "\uE768");
             taskbarPrevious!.IsEnabled = PreviousButton.IsEnabled;
             taskbarNext!.IsEnabled = NextButton.IsEnabled;
         }
@@ -532,6 +536,7 @@ public partial class MainWindow
     {
         var old = audio;
         audio = null;
+        StopAnalysis();
         old?.Close();
         streams.CloseTrack();
         loadingTrack = false;
@@ -550,10 +555,10 @@ public partial class MainWindow
         queueKnown = false;
         syncPlayback = null;
         repeat = false;
-        QueuePanel.Visibility = Visibility.Collapsed;
+        SetQueueVisible(false);
         SetNavSelection(RepeatButton, false);
-        SetNavSelection(QueueButton, false);
         NowCover.SourcePath = null;
+        UpdateBackdropArtwork();
         NowTitle.Text = "Nothing playing";
         NowDetail.Text = "Choose a track";
         ResetTimeline();
@@ -563,6 +568,7 @@ public partial class MainWindow
     private async Task DisposePlayerAsync()
     {
         ticker.Stop();
+        DisposeVisuals();
         seekTimer.Stop();
         volumeTimer.Stop();
         windowSource?.RemoveHook(HandleMediaKeys);

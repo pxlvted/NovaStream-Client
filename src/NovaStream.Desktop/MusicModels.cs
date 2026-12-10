@@ -35,9 +35,9 @@ internal sealed record Track
     public string Key => $"{Source}:{ExternalId}";
     public string State => SongStatus ?? Status ?? "";
     public string Duration => DurationSeconds is { } seconds ? FormatDuration(seconds) : "—";
-    public long? PlayableId => Downloaded || State == "completed" ? SongId : null;
+    public long? PlayableId => Downloaded ? SongId : null;
 
-    internal Track AsLibrarySong() => this with { SongId = Id };
+    internal Track AsLibrarySong() => this with { SongId = Id, Downloaded = State == "completed" };
     internal object ServerData() => new
     {
         songName = Name, Artist, Album, ExternalId, Source, DurationSeconds,

@@ -15,4 +15,10 @@ Run [Build-Installer.bat](Build-Installer.bat) to set up missing build dependenc
 
 The installer bundles .NET. Sign in again when upgrading from the previous desktop client. Your account, library, and playback state stay on your server.
 
+## Appearance studio
+
+Open Appearance with the gear button or **Ctrl+,**. Choose a built-in preset or save your own. You can edit individual colors, change typography and panel placement, switch between track lists and artwork grids, replace icons, and tune the audio visualizer.
+
+The window, page header, and player each accept their own image, animated GIF, video, album artwork, or gradient. Imported media is stored on this device. H.264 MP4 is a good default for video backgrounds. Playback uses the codecs installed on Windows.
+
 NovaStream branding is from the server project and is distributed under the [NovaStream Free Non-Commercial License](LICENSE).

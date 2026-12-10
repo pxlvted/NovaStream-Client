@@ -4,7 +4,6 @@ using System.Net.Http.Headers;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media.Animation;
 using Microsoft.Win32;
 
 namespace NovaStream.Desktop;
@@ -188,7 +187,7 @@ public partial class MainWindow
     private static void SetNavSelection(Button element, bool active)
     {
         if (active)
-            element.SetResourceReference(BackgroundProperty, "InputBrush");
+            element.SetResourceReference(BackgroundProperty, "SelectionBrush");
         else
             element.ClearValue(BackgroundProperty);
     }
@@ -279,14 +278,15 @@ public partial class MainWindow
         PageDescription.Visibility = string.IsNullOrWhiteSpace(description) ? Visibility.Collapsed : Visibility.Visible;
         HeroArt.SourcePath = art;
         HeroArt.Visibility = showCover ? Visibility.Visible : Visibility.Collapsed;
-        if (!settings.ReduceMotion)
-            PageTitle.BeginAnimation(OpacityProperty, new DoubleAnimation(.72, 1, TimeSpan.FromMilliseconds(160)));
+        UpdateBackdropArtwork();
+        AnimateHeader();
     }
 
     private void ShowTracks(string heading, Track[] tracks, string empty)
     {
         visibleTracks = tracks;
         TrackList.ItemsSource = tracks;
+        UpdateTrackLayout(force: true);
         TrackHeading.Text = heading;
         TrackHeading.Visibility = heading.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         EmptyMessage.Text = empty;

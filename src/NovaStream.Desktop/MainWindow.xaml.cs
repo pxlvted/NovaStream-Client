@@ -31,8 +31,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        ApplyAppearance();
         InitializePlayer();
+        InitializeVisuals();
+        ApplyAppearance();
         SystemEvents.UserPreferenceChanged += WindowsPreferenceChanged;
     }
 
@@ -92,7 +93,7 @@ public partial class MainWindow : Window
             candidate = null;
             listener = reply.User;
             session = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-            Workspace.SetValue(AlbumArt.CacheProperty, new ArtworkCache(api, session.Token));
+            SetValue(AlbumArt.CacheProperty, new ArtworkCache(api, session.Token));
             settings = settings with { ServerUrl = server.AbsoluteUri };
             SaveSettings();
             TrySaveSession(api);
@@ -103,6 +104,7 @@ public partial class MainWindow : Window
             AccountButton.ToolTip = $"{listener.Username} · {server.Authority}";
             ConnectionPage.Visibility = Visibility.Collapsed;
             Workspace.Visibility = Visibility.Visible;
+            SetQueueVisible(settings.Studio.QueueOpen);
             SetVolumeForServer(server);
             PlayButton.Focus();
             var token = session.Token;
@@ -204,7 +206,7 @@ public partial class MainWindow : Window
         session?.Cancel();
         StopPlayback();
         ResetLibrary();
-        Workspace.ClearValue(AlbumArt.CacheProperty);
+        ClearValue(AlbumArt.CacheProperty);
         session?.Dispose();
         session = null;
         api?.Dispose();
@@ -263,12 +265,20 @@ public partial class MainWindow : Window
 
     private void AppearanceClicked(object sender, RoutedEventArgs e)
     {
-        var dialog = new AppearanceWindow(settings) { Owner = this };
-        if (dialog.ShowDialog() != true)
-            return;
-        settings = dialog.Settings;
-        SaveSettings();
+        var queueWasOpen = QueuePanel.Visibility == Visibility.Visible;
+        var dialog = new AppearanceWindow(settings, preview => ApplyAppearance(preview,
+            preview.Studio.QueueOpen == settings.Studio.QueueOpen ? queueWasOpen : preview.Studio.QueueOpen), NowCover.SourcePath) { Owner = this };
+        dialog.SetValue(AlbumArt.CacheProperty, GetValue(AlbumArt.CacheProperty));
+        if (dialog.ShowDialog() == true)
+        {
+            var queuePreferenceChanged = settings.Studio.QueueOpen != dialog.Settings.Studio.QueueOpen;
+            settings = dialog.Settings;
+            if (queuePreferenceChanged)
+                queueWasOpen = settings.Studio.QueueOpen;
+            SaveSettings();
+        }
         ApplyAppearance();
+        SetQueueVisible(queueWasOpen);
     }
 
     private void WindowsPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
@@ -279,15 +289,6 @@ public partial class MainWindow : Window
                 if (settings.Theme == ColorTheme.Windows && !closing)
                     ApplyAppearance();
             });
-    }
-
-    private void ApplyAppearance()
-    {
-        settings.ApplyShellTheme();
-        Resources["TrackHeight"] = settings.Density == Density.Compact ? 43d : 55d;
-        SidebarColumn.Width = new GridLength(settings.SidebarWidth);
-        InterfaceScale.ScaleX = InterfaceScale.ScaleY = settings.Zoom / 100d;
-        ApplyCaption(this, settings.IsLight);
     }
 
     internal static void ApplyCaption(Window window, bool light)

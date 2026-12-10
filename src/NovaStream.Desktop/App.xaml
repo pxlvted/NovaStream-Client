@@ -18,8 +18,8 @@
     <Style TargetType="Window">
       <Setter Property="Background" Value="{DynamicResource BackgroundBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-      <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
-      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}" />
+      <Setter Property="FontSize" Value="{DynamicResource AppFontSize}" />
       <Setter Property="UseLayoutRounding" Value="True" />
     </Style>
     <Style x:Key="Muted" TargetType="TextBlock">
@@ -27,17 +27,17 @@
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style TargetType="Button">
-      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-      <Setter Property="Background" Value="{DynamicResource InputBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource ButtonTextBrush}" />
+      <Setter Property="Background" Value="{DynamicResource DefaultButtonBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DefaultButtonBorderBrush}" />
+      <Setter Property="BorderThickness" Value="{DynamicResource ButtonOutline}" />
       <Setter Property="Padding" Value="15,7" />
-      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="MinHeight" Value="{DynamicResource ButtonHeight}" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Surface" CornerRadius="7" Background="{TemplateBinding Background}"
+            <Border x:Name="Surface" CornerRadius="{DynamicResource ButtonCorner}" Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"
                                 RecognizesAccessKey="True" />
@@ -45,13 +45,14 @@
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="Surface" Property="Opacity" Value=".86" />
-                <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource MutedBrush}" />
+                <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource HoverBrush}" />
               </Trigger>
               <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Surface" Property="Opacity" Value=".68" />
+                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource PressedBrush}" />
+                <Setter TargetName="Surface" Property="Opacity" Value=".82" />
               </Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource TextBrush}" />
+                <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
               </Trigger>
               <Trigger Property="IsEnabled" Value="False">
                 <Setter TargetName="Surface" Property="Opacity" Value=".45" />
@@ -78,7 +79,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Surface" CornerRadius="7" Background="{TemplateBinding Background}"
+            <Border x:Name="Surface" CornerRadius="{DynamicResource ButtonCorner}" Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
               <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                 VerticalAlignment="Center" Margin="{TemplateBinding Padding}" />
@@ -88,7 +89,7 @@
                 <Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBrush}" />
               </Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -104,6 +105,7 @@
       <Setter Property="FontSize" Value="18" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Margin" Value="0,0,0,8" />
+      <Setter Property="Foreground" Value="{DynamicResource HeadingBrush}" />
     </Style>
     <Style x:Key="TrackList" TargetType="ListBox">
       <Setter Property="Background" Value="Transparent" />
@@ -129,10 +131,10 @@
                 <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBrush}" />
               </Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="Row" Property="Background" Value="{DynamicResource InputBrush}" />
+                <Setter TargetName="Row" Property="Background" Value="{DynamicResource SelectionBrush}" />
               </Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -173,7 +175,7 @@
                     <RepeatButton.Template>
                       <ControlTemplate TargetType="RepeatButton">
                         <Grid Background="Transparent">
-                          <Border Height="4" CornerRadius="2" Background="{DynamicResource AccentBrush}" />
+                          <Border Height="4" CornerRadius="2" Background="{DynamicResource SliderFillBrush}" />
                         </Grid>
                       </ControlTemplate>
                     </RepeatButton.Template>
@@ -184,7 +186,7 @@
                     <RepeatButton.Template>
                       <ControlTemplate TargetType="RepeatButton">
                         <Grid Background="Transparent">
-                          <Border Height="4" CornerRadius="2" Background="{DynamicResource BorderBrush}" />
+                          <Border Height="4" CornerRadius="2" Background="{DynamicResource SliderTrackBrush}" />
                         </Grid>
                       </ControlTemplate>
                     </RepeatButton.Template>
@@ -195,7 +197,7 @@
                     <Thumb.Template>
                       <ControlTemplate TargetType="Thumb">
                         <Grid Background="Transparent">
-                          <Ellipse Width="10" Height="10" Fill="{DynamicResource TextBrush}" />
+                          <Ellipse Width="10" Height="10" Fill="{DynamicResource SliderThumbBrush}" />
                         </Grid>
                       </ControlTemplate>
                     </Thumb.Template>
@@ -217,6 +219,63 @@
     </Style>
     <Style TargetType="CheckBox">
       <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style x:Key="StudioChoice" TargetType="ComboBox">
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="ItemContainerStyle">
+        <Setter.Value>
+          <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                  <Border x:Name="Item" Background="Transparent" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter />
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsHighlighted" Value="True">
+                      <Setter TargetName="Item" Property="Background" Value="{DynamicResource HoverBrush}" />
+                    </Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter TargetName="Item" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Focusable="False" ClickMode="Press"
+                            IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="6" />
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <TextBlock Text="⌄" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0" IsHitTestVisible="False" />
+              <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                VerticalAlignment="Center" Margin="9,3,24,3" IsHitTestVisible="False" />
+              <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True">
+                <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="310"
+                        Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="5">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsPresenter />
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
   </Application.Resources>
 </Application>

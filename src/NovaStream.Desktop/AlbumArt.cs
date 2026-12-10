@@ -75,7 +75,6 @@ internal sealed class ArtworkCache(NovaApi api, CancellationToken sessionToken)
 
 public sealed class AlbumArt : Border
 {
-    private static readonly LinearGradientBrush Fallback = MakeFallback();
     private int generation;
 
     public static readonly DependencyProperty SourcePathProperty = DependencyProperty.Register(
@@ -89,13 +88,15 @@ public sealed class AlbumArt : Border
 
     public AlbumArt()
     {
-        CornerRadius = new CornerRadius(8);
-        Background = Fallback;
-        Child = new TextBlock
+        SetResourceReference(CornerRadiusProperty, "SurfaceCorner");
+        SetResourceReference(BackgroundProperty, "PlaceholderBrush");
+        var placeholder = new TextBlock
         {
-            Text = "♫", Foreground = Brushes.White, Opacity = .68, FontSize = 20,
+            Text = "♫", Opacity = .76, FontSize = 20,
             VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center
         };
+        placeholder.SetResourceReference(TextBlock.ForegroundProperty, "ArtIconBrush");
+        Child = placeholder;
         Loaded += (_, _) => Refresh();
         Unloaded += (_, _) => generation++;
     }
@@ -109,7 +110,7 @@ public sealed class AlbumArt : Border
     private async void Refresh()
     {
         var request = ++generation;
-        Background = Fallback;
+        SetResourceReference(BackgroundProperty, "PlaceholderBrush");
         Child.Visibility = Visibility.Visible;
         if (GetValue(CacheProperty) is not ArtworkCache cache)
             return;
@@ -127,10 +128,4 @@ public sealed class AlbumArt : Border
         }
     }
 
-    private static LinearGradientBrush MakeFallback()
-    {
-        var brush = new LinearGradientBrush(Color.FromRgb(79, 41, 56), Color.FromRgb(36, 26, 41), 38);
-        brush.Freeze();
-        return brush;
-    }
 }

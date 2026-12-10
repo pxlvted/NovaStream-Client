@@ -1,8 +1,6 @@
 using System.IO;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using System.Windows;
-using System.Windows.Media;
 using Microsoft.Win32;
 
 namespace NovaStream.Desktop;
@@ -25,6 +23,8 @@ internal sealed record DesktopSettings
     public int SidebarWidth { get; init; } = 240;
     public bool ReduceMotion { get; init; }
     public Dictionary<string, double> ServerVolumes { get; init; } = [];
+    public StudioPreferences Studio { get; init; } = new();
+    public StudioPreset[] Presets { get; init; } = [];
 
     internal static bool IsAccent(string value) => Regex.IsMatch(value, @"\A#[0-9a-fA-F]{6}\z");
 
@@ -43,7 +43,15 @@ internal sealed record DesktopSettings
                 Accent = settings.Accent is { } accent && IsAccent(accent) ? accent : "",
                 Zoom = Math.Clamp(settings.Zoom, 85, 125),
                 SidebarWidth = Math.Clamp(settings.SidebarWidth, 180, 320),
-                ServerVolumes = settings.ServerVolumes ?? []
+                ServerVolumes = settings.ServerVolumes ?? [],
+                Studio = (settings.Studio ?? new()).Normalize(),
+                Presets = (settings.Presets ?? []).Where(preset => preset is { Name.Length: > 0 and <= 50, Studio: not null })
+                    .Take(50).Select(preset => preset with
+                    {
+                        Studio = preset.Studio.Normalize(), Theme = Enum.IsDefined(preset.Theme) ? preset.Theme : ColorTheme.Dark,
+                        Density = Enum.IsDefined(preset.Density) ? preset.Density : Density.Comfortable,
+                        Zoom = Math.Clamp(preset.Zoom, 85, 125), SidebarWidth = Math.Clamp(preset.SidebarWidth, 180, 320)
+                    }).ToArray()
             };
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
@@ -79,42 +87,4 @@ internal sealed record DesktopSettings
         Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
             "AppsUseLightTheme", 0) is 1;
 
-    internal void ApplyShellTheme()
-    {
-        var light = IsLight;
-        var accent = Accent.Length > 0 ? Accent : light ? "#BC1838" : "#FF536D";
-        var accentColor = (Color)ColorConverter.ConvertFromString(accent);
-        SetBrush("Background", light ? "#F0EDF2" : "#101015");
-        SetBrush("Panel", light ? "#FCFAFD" : "#1A191F");
-        SetBrush("Input", light ? "#F0EBF1" : "#24232C");
-        SetBrush("Hover", light ? "#E9E2EB" : "#2B2934");
-        SetBrush("Border", light ? "#DDD4E0" : "#34313E");
-        SetBrush("Text", light ? "#251E2A" : "#F7F3FA");
-        SetBrush("Muted", light ? "#62596A" : "#AAA2B3");
-        SetBrush("Error", light ? "#A81929" : "#FF9D9D");
-        SetBrush("Accent", accent);
-        SetBrush("AccentText", ContrastText(accentColor));
-        var gradient = new LinearGradientBrush(
-            Color.FromRgb(Mix(accentColor.R, light), Mix(accentColor.G, light), Mix(accentColor.B, light)),
-            (Color)ColorConverter.ConvertFromString(light ? "#F9F3FB" : "#1C1926"), 20);
-        gradient.Freeze();
-        Application.Current.Resources["HeroBrush"] = gradient;
-    }
-
-    private static byte Mix(byte channel, bool light) => (byte)(channel * .25 + (light ? .75 * 246 : .75 * 24));
-
-    private static void SetBrush(string name, string hex) =>
-        Application.Current.Resources[name + "Brush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
-
-    private static string ContrastText(Color color)
-    {
-        static double Linear(byte byteValue)
-        {
-            var value = byteValue / 255d;
-            return value <= .04045 ? value / 12.92 : Math.Pow((value + .055) / 1.055, 2.4);
-        }
-
-        var luminance = .2126 * Linear(color.R) + .7152 * Linear(color.G) + .0722 * Linear(color.B);
-        return luminance > .179 ? "#000000" : "#FFFFFF";
-    }
 }
