@@ -10,7 +10,7 @@ namespace NovaStream.Desktop;
 
 public partial class MainWindow
 {
-    private enum Page { Home, Search, Library, Playlist, Artist, Album }
+    private enum Page { Home, Search, Playlist, Artist, Album }
 
     private sealed record Route(Page Page, string Query = "", long PlaylistId = 0, string Source = "", string CatalogId = "");
     private sealed record Card(string Title, string? Subtitle, string? Art, Route? Target = null, Track? Track = null);
@@ -64,7 +64,6 @@ public partial class MainWindow
     }
 
     private async void HomeClicked(object sender, RoutedEventArgs e) => await NavigateAsync(new Route(Page.Home));
-    private async void LibraryClicked(object sender, RoutedEventArgs e) => await NavigateAsync(new Route(Page.Library));
 
     private async void SearchPageClicked(object sender, RoutedEventArgs e)
     {
@@ -142,14 +141,6 @@ public partial class MainWindow
                 case Page.Home:
                     await LoadHomeAsync(current, token);
                     break;
-                case Page.Library:
-                    var library = await current.GetAsync<SongResponse>("/songs", token);
-                    token.ThrowIfCancellationRequested();
-                    songs = library.Songs.Select(track => track.AsLibrarySong()).ToArray();
-                    ShowHeader("YOUR LIBRARY", "Saved tracks", $"{songs.Length} tracks in your server library");
-                    ShowTracks("Tracks", songs, "Tracks you play or save through NovaStream appear here.");
-                    SetActions(songs.Length > 0, false, false);
-                    break;
                 case Page.Search:
                     await LoadSearchAsync(current, target.Query, token);
                     break;
@@ -180,7 +171,6 @@ public partial class MainWindow
         ForwardNav.IsEnabled = forward.Count > 0;
         SetNavSelection(HomeNav, route.Page == Page.Home);
         SetNavSelection(SearchNav, route.Page == Page.Search);
-        SetNavSelection(LibraryNav, route.Page == Page.Library);
         SyncSidebar();
     }
 
@@ -466,7 +456,7 @@ public partial class MainWindow
         }), token);
         token.ThrowIfCancellationRequested();
         RememberPrepared(saved);
-        if (route.Page is Page.Library or Page.Playlist)
+        if (route.Page == Page.Playlist)
             await RefreshPageAsync();
         ShowStatus($"Saved “{saved.Name}” to your library.");
     }

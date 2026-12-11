@@ -166,7 +166,7 @@ public partial class MainWindow
     private Task PlayTrackAsync(Track track)
     {
         var index = Array.IndexOf(visibleTracks, track);
-        return index >= 0 && route.Page is Page.Playlist or Page.Artist or Page.Album or Page.Library
+        return index >= 0 && route.Page is Page.Playlist or Page.Artist or Page.Album
             ? StartQueueAsync(visibleTracks, index) : StartQueueAsync([track]);
     }
 

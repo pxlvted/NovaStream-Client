@@ -148,11 +148,8 @@
             <Button x:Name="HomeNav" Click="HomeClicked" Style="{StaticResource Nav}" Margin="0,0,0,3">
               <StackPanel Orientation="Horizontal"><local:StudioIcon Key="Home" HasAdjacentLabel="True" Margin="0,0,12,0" /><TextBlock Text="Home" /></StackPanel>
             </Button>
-            <Button x:Name="SearchNav" Click="SearchPageClicked" Style="{StaticResource Nav}" Margin="0,0,0,3">
+            <Button x:Name="SearchNav" Click="SearchPageClicked" Style="{StaticResource Nav}">
               <StackPanel Orientation="Horizontal"><local:StudioIcon Key="Search" HasAdjacentLabel="True" Margin="0,0,12,0" /><TextBlock Text="Search" /></StackPanel>
-            </Button>
-            <Button x:Name="LibraryNav" Click="LibraryClicked" Style="{StaticResource Nav}">
-              <StackPanel Orientation="Horizontal"><local:StudioIcon Key="Library" HasAdjacentLabel="True" Margin="0,0,12,0" /><TextBlock Text="Saved tracks" /></StackPanel>
             </Button>
           </StackPanel>
           <DockPanel Grid.Row="1" Margin="4,17,1,7" LastChildFill="True">

@@ -14,7 +14,6 @@ internal static class StudioIcons
     {
         ["Home"] = ("Home", "\uE80F", "⌂", "Home"),
         ["Search"] = ("Search", "\uE721", "⌕", "Find"),
-        ["Library"] = ("Saved tracks", "\uE8F1", "▤", "Saved"),
         ["Settings"] = ("Appearance", "\uE713", "⚙", "Style"),
         ["Back"] = ("Back", "\uE76B", "‹", "Back"),
         ["Forward"] = ("Forward", "\uE76C", "›", "Next"),
