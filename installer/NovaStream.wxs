@@ -6,8 +6,8 @@
     <MajorUpgrade Schedule="afterInstallInitialize"
                   DowngradeErrorMessage="A newer version of NovaStream Desktop is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="mszip" />
-    <Icon Id="NovaStreamIcon" SourceFile="$(IconPath)" />
-    <Property Id="ARPPRODUCTICON" Value="NovaStreamIcon" />
+    <Icon Id="NovaStreamIcon.exe" SourceFile="$(PublishDir)\NovaStream.Desktop.exe" />
+    <Property Id="ARPPRODUCTICON" Value="NovaStreamIcon.exe" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/pxlvted/NovaStream" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
@@ -16,12 +16,16 @@
           <File Id="AppExe" Source="$(PublishDir)\NovaStream.Desktop.exe" KeyPath="yes">
             <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="NovaStream Desktop"
                       Description="Connect to your NovaStream music library"
-                      WorkingDirectory="INSTALLFOLDER" Icon="NovaStreamIcon" Advertise="yes" />
+                      WorkingDirectory="INSTALLFOLDER" Icon="NovaStreamIcon.exe" Advertise="yes" />
+            <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="NovaStream Desktop"
+                      Description="Connect to your NovaStream music library"
+                      WorkingDirectory="INSTALLFOLDER" Icon="NovaStreamIcon.exe" Advertise="yes" />
           </File>
         </Component>
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
 
     <Feature Id="Desktop" Title="NovaStream Desktop">
       <ComponentRef Id="DesktopExecutable" />
@@ -29,6 +33,15 @@
     </Feature>
 
     <ui:WixUI Id="WixUI_Minimal" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch NovaStream Desktop" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixUnelevatedShellExecTarget" Value="[#AppExe]" />
+    <CustomAction Id="LaunchNovaStream" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
+                  DllEntry="WixUnelevatedShellExec" Execute="immediate" Return="ignore" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchNovaStream"
+               Order="1" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed AND ACTION = &quot;INSTALL&quot;" />
+    </UI>
     <WixVariable Id="WixUILicenseRtf" Value="$(LicenseRtf)" />
   </Package>
 

@@ -3,7 +3,7 @@ param(
     [ValidateSet('x64', 'arm64')]
     [string]$Architecture = 'x64',
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string]$Version = '2.1.0',
+    [string]$Version = '2.1.1',
     [string]$DotNet = 'dotnet',
     [string]$Wix = 'wix',
     [switch]$Bootstrap
@@ -77,13 +77,14 @@ try {
             $Wix = $localWix
         }
 
-        $extension = 'WixToolset.UI.wixext'
-        $extensionPattern = '^' + [regex]::Escape($extension) + '\s+' + [regex]::Escape($wixVersion) + '(?:\s|$)'
-        if (!((& $Wix extension list -g) -match $extensionPattern) -and
-            !((& $Wix extension list) -match $extensionPattern)) {
-            Write-Host 'Downloading the WiX installer UI extension...'
-            & $Wix extension add "$extension/$wixVersion"
-            if ($LASTEXITCODE -ne 0) { throw "WiX UI extension installation failed ($LASTEXITCODE)." }
+        foreach ($extension in 'WixToolset.UI.wixext', 'WixToolset.Util.wixext') {
+            $extensionPattern = '^' + [regex]::Escape($extension) + '\s+' + [regex]::Escape($wixVersion) + '(?:\s|$)'
+            if (!((& $Wix extension list -g) -match $extensionPattern) -and
+                !((& $Wix extension list) -match $extensionPattern)) {
+                Write-Host "Downloading the $extension extension..."
+                & $Wix extension add "$extension/$wixVersion"
+                if ($LASTEXITCODE -ne 0) { throw "WiX extension $extension installation failed ($LASTEXITCODE)." }
+            }
         }
     }
 
@@ -103,9 +104,10 @@ try {
     $msi = Join-Path $outputDir "NovaStream-Desktop-$Version-$Architecture.msi"
     $wixArgs = @(
         'build', (Join-Path $repo 'installer\NovaStream.wxs'), '-arch', $Architecture,
-        '-ext', 'WixToolset.UI.wixext', '-pdbtype', 'none', '-out', $msi,
+        '-ext', 'WixToolset.UI.wixext', '-ext', 'WixToolset.Util.wixext',
+        '-pdbtype', 'none', '-out', $msi,
         '-d', "Version=$Version", '-d', "PublishDir=$publish",
-        '-d', "LicenseRtf=$licenseRtf", '-d', "IconPath=$(Join-Path $project 'Assets\NovaStream.ico')"
+        '-d', "LicenseRtf=$licenseRtf"
     )
     Write-Host "Packaging the $Architecture MSI..."
     & $Wix @wixArgs
