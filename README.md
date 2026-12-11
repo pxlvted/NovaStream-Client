@@ -22,3 +22,6 @@ Open Appearance with the gear button or **Ctrl+,**. Choose a built-in preset or 
 The window, page header, and player each accept their own image, animated GIF, video, album artwork, or gradient. Imported media is stored on this device. H.264 MP4 is a good default for video backgrounds. Playback uses the codecs installed on Windows.
 
 NovaStream branding is from the server project and is distributed under the [NovaStream Free Non-Commercial License](LICENSE).
+
+> [!WARNING]
+> Users are responsible for their actions and any legal consequences. NovaStream does not support unauthorized downloading of copyrighted material and takes no responsibility for user actions.
