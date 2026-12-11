@@ -73,10 +73,14 @@ public partial class AppearanceWindow : Window
             var look = UsePreset(preset);
             var palette = StudioPalette.Resolve(look);
             var card = new StackPanel { Width = 115 };
+            Brush swatch = StudioPalette.Gradient(palette["Background"], palette["Accent"]);
+            if (StudioAssets.IsBundledWinterAsset(preset.Studio.WindowBackground.Asset) &&
+                StudioAssets.Resolve(preset.Studio.WindowBackground.Asset) is { } artwork)
+                swatch = new ImageBrush(StudioAssets.ReadBitmap(artwork, 300)) { Stretch = Stretch.UniformToFill };
             card.Children.Add(new Border
             {
                 Height = 23, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 0, 5),
-                Background = StudioPalette.Gradient(palette["Background"], palette["Accent"])
+                Background = swatch
             });
             card.Children.Add(new TextBlock { Text = preset.Name, TextTrimming = TextTrimming.CharacterEllipsis });
             var button = MakeButton(card, () => LoadPreset(preset));
@@ -243,7 +247,7 @@ public partial class AppearanceWindow : Window
         Note("Lower panel opacity to see more of the window background.");
         BackgroundEditor("Page header", look => look.HeaderBackground, (look, value) => look with { HeaderBackground = value });
         BackgroundEditor("Player", look => look.PlayerBackground, (look, value) => look with { PlayerBackground = value });
-        Note("GIFs and videos loop in the background. Video backgrounds are muted and use Windows codecs.");
+        Note("Lunar Christmas cycles three images per area. GIFs and videos also loop; videos are muted and use Windows codecs.");
     }
 
     private void BackgroundEditor(string title, Func<StudioPreferences, BackgroundSkin> get, Func<StudioPreferences, BackgroundSkin, StudioPreferences> set)
@@ -258,7 +262,7 @@ public partial class AppearanceWindow : Window
             (BackgroundFit.Fill, "Crop to fill"), (BackgroundFit.Fit, "Fit inside"), (BackgroundFit.Stretch, "Stretch"));
         Choice("Gradient motion", skin.Motion, value => Change(current => current with { Motion = value }),
             (GradientMotion.Still, "Still"), (GradientMotion.Drift, "Drift"), (GradientMotion.Pulse, "Pulse"));
-        Dial("Gradient cycle", skin.CycleSeconds, 3, 30, 1, " s", value => Change(current => current with { CycleSeconds = value }));
+        Dial("Motion cycle", skin.CycleSeconds, 3, 30, 1, " s", value => Change(current => current with { CycleSeconds = value }));
         Dial("Media opacity", skin.Opacity, 0, 100, 5, "%", value => Change(current => current with { Opacity = value }));
         Dial("Media shade", skin.Shade, 0, 85, 5, "%", value => Change(current => current with { Shade = value }));
         var row = NewRow();

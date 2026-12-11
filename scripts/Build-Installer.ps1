@@ -3,7 +3,7 @@ param(
     [ValidateSet('x64', 'arm64')]
     [string]$Architecture = 'x64',
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string]$Version = '2.2.1',
+    [string]$Version = '2.2.4',
     [string]$DotNet = 'dotnet',
     [string]$Wix = 'wix',
     [switch]$Bootstrap,

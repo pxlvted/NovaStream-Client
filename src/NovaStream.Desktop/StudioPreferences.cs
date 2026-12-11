@@ -132,6 +132,32 @@ internal static class StudioPresets
     internal static readonly StudioPreset[] BuiltIn =
     [
         new("NovaStream", ColorTheme.Dark, new()),
+        new("Lunar Christmas", ColorTheme.Dark, new()
+        {
+            Colors = new()
+            {
+                ["Background"] = "#080D20", ["Panel"] = "#141A32", ["Sidebar"] = "#11182D",
+                ["Content"] = "#131A31", ["Queue"] = "#11182D", ["Player"] = "#171D36",
+                ["Input"] = "#202945", ["Hover"] = "#2A3553", ["Selection"] = "#293857",
+                ["Border"] = "#394561", ["HeroStart"] = "#172544", ["HeroEnd"] = "#4A2547",
+                ["BackdropStart"] = "#152950", ["BackdropEnd"] = "#190F2F",
+                ["Text"] = "#F6F8FF", ["Heading"] = "#FFFFFF", ["Muted"] = "#B8C4E0",
+                ["Accent"] = "#96DFFF", ["AccentText"] = "#081526", ["Focus"] = "#96DFFF",
+                ["SliderFill"] = "#96DFFF", ["VisualizerStart"] = "#9AE7FF", ["VisualizerEnd"] = "#FF738D",
+                ["ArtStart"] = "#304E7E", ["ArtEnd"] = "#692B52"
+            },
+            WindowBackground = new() { Mode = BackgroundMode.ImportedMedia, Asset = StudioAssets.WinterTownAsset,
+                Name = "Winter fantasy town", Opacity = 66, Shade = 34, CycleSeconds = 14 },
+            HeaderBackground = new() { Mode = BackgroundMode.ImportedMedia, Asset = StudioAssets.WinterMarketAsset,
+                Name = "Winter fantasy market", Opacity = 88, Shade = 42, CycleSeconds = 14 },
+            PlayerBackground = new() { Mode = BackgroundMode.ImportedMedia, Asset = StudioAssets.WinterInnAsset,
+                Name = "Winter fantasy inn", Opacity = 76, Shade = 44, CycleSeconds = 14 },
+            Visualizer = VisualizerMode.Dots, VisualizerPlacement = VisualizerPlacement.Header,
+            VisualizerBars = 36, VisualizerOpacity = 72, VisualizerSmoothing = 68,
+            TrackLayout = TrackLayout.ArtworkGrid, CoverSize = 156, PanelOpacity = 84,
+            CornerRadius = 16, ButtonRadius = 10, Transition = PageMotion.Fade,
+            TransitionDuration = 220, FrameRate = 30
+        }),
         new("Midnight Violet", ColorTheme.Dark, Make("#101022", "#A88BFC", "#46D0FF", VisualizerMode.Spectrum)),
         new("Aurora", ColorTheme.Dark, Make("#0A2026", "#54E7AF", "#74ADF5", VisualizerMode.Mirror)),
         new("Ember", ColorTheme.Dark, Make("#221311", "#FF8863", "#FFD075", VisualizerMode.Peaks)),

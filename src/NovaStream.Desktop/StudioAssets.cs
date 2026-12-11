@@ -7,6 +7,27 @@ namespace NovaStream.Desktop;
 
 internal static class StudioAssets
 {
+    internal const string WinterAnimeAsset = "winter-anime.png";
+    internal const string WinterTownAsset = "winter-town.png";
+    internal const string WinterBridgeAsset = "winter-bridge.png";
+    internal const string WinterLakeAsset = "winter-lake.png";
+    internal const string WinterMarketAsset = "winter-market.png";
+    internal const string WinterLibraryAsset = "winter-library.png";
+    internal const string WinterObservatoryAsset = "winter-observatory.png";
+    internal const string WinterInnAsset = "winter-inn.png";
+    internal const string WinterTeahouseAsset = "winter-teahouse.png";
+    internal const string WinterLodgeAsset = "winter-lodge.png";
+    internal static readonly string[] WinterWindowSet = [WinterTownAsset, WinterBridgeAsset, WinterLakeAsset];
+    internal static readonly string[] WinterHeaderSet = [WinterMarketAsset, WinterLibraryAsset, WinterObservatoryAsset];
+    internal static readonly string[] WinterPlayerSet = [WinterInnAsset, WinterTeahouseAsset, WinterLodgeAsset];
+    internal static string[]? WinterSet(string? id) => id switch
+    {
+        WinterTownAsset or WinterBridgeAsset or WinterLakeAsset => WinterWindowSet,
+        WinterMarketAsset or WinterLibraryAsset or WinterObservatoryAsset => WinterHeaderSet,
+        WinterInnAsset or WinterTeahouseAsset or WinterLodgeAsset => WinterPlayerSet,
+        _ => null
+    };
+    internal static bool IsBundledWinterAsset(string? id) => id == WinterAnimeAsset || WinterSet(id) is not null;
     internal const string ImageFilter = "Images|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.ico;*.webp";
     internal const string MediaFilter = "Images, GIFs, and videos|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp;*.mp4;*.m4v;*.mov;*.wmv;*.webm";
     private static readonly string[] Images = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".webp"];
@@ -16,14 +37,16 @@ internal static class StudioAssets
     internal static bool IsVideo(string path) => Videos.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
     internal static bool IsGif(string path) => Path.GetExtension(path).Equals(".gif", StringComparison.OrdinalIgnoreCase);
 
-    internal static bool IsValidId(string? id) => id is not null &&
+    internal static bool IsValidId(string? id) => IsBundledWinterAsset(id) || id is not null &&
         Regex.IsMatch(id, @"\A[0-9A-F]{64}\.[a-z0-9]{2,5}\z") && (Images.Contains(Path.GetExtension(id)) || IsVideo(id));
 
     internal static string? Resolve(string? id)
     {
         if (!IsValidId(id))
             return null;
-        var path = Path.Combine(DirectoryPath, id!);
+        var path = IsBundledWinterAsset(id)
+            ? Path.Combine(AppContext.BaseDirectory, "Assets", id!)
+            : Path.Combine(DirectoryPath, id!);
         return File.Exists(path) ? path : null;
     }
 

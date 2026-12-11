@@ -18,6 +18,9 @@
     <Using Remove="System.Drawing" />
     <Using Remove="System.Windows.Forms" />
     <Resource Include="Assets\logo.png;Assets\NovaStream.ico" />
+    <Content Include="Assets\winter-anime.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\winter-town.png;Assets\winter-bridge.png;Assets\winter-lake.png;Assets\winter-market.png;Assets\winter-library.png;Assets\winter-observatory.png;Assets\winter-inn.png;Assets\winter-teahouse.png;Assets\winter-lodge.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\winter-snow.gif" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\LICENSE" Link="LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
