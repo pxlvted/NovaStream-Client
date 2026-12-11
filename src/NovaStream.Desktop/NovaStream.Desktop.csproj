@@ -9,7 +9,7 @@
     <ApplicationIcon>Assets\NovaStream.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Product>NovaStream Desktop</Product>
-    <Version>2.1.1</Version>
+    <Version>2.1.2</Version>
     <Company>NovaStream</Company>
   </PropertyGroup>
   <ItemGroup>
