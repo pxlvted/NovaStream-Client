@@ -42,6 +42,20 @@ public partial class MainWindow
         var custom = view.Studio;
         StudioPalette.Apply(view);
         StudioIcons.Apply(custom);
+        var expanded = custom.ExpandedSidebar;
+        SidebarTitle.Text = expanded ? "Now playing" : "Queue";
+        QueueButton.ToolTip = expanded ? "Show sidebar" : "Show queue";
+        System.Windows.Automation.AutomationProperties.SetName(QueueButton, QueueButton.ToolTip.ToString()!);
+        SidebarVisualizerSection.Visibility = expanded && custom.SidebarVisualizer ? Visibility.Visible : Visibility.Collapsed;
+        SidebarLyricsSection.Visibility = expanded && custom.SidebarLyrics ? Visibility.Visible : Visibility.Collapsed;
+        var showQueue = !expanded || custom.SidebarQueue || (!custom.SidebarVisualizer && !custom.SidebarLyrics);
+        QueueList.Visibility = showQueue ? Visibility.Visible : Visibility.Collapsed;
+        SidebarQueueHeading.Visibility = expanded && showQueue ? Visibility.Visible : Visibility.Collapsed;
+        LyricsRow.Height = SidebarLyricsSection.Visibility == Visibility.Visible
+            ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        QueueListRow.Height = showQueue ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        QueueCount.Visibility = showQueue ? Visibility.Visible : Visibility.Collapsed;
+        UpdateSidebarLyrics();
         Resources["TrackHeight"] = view.Density == Density.Compact ? 43d : 55d;
         Resources["GalleryCoverWidth"] = (double)custom.CoverSize;
         Resources["GalleryArtSize"] = custom.CoverSize - 12d;
@@ -93,6 +107,8 @@ public partial class MainWindow
         var palette = StudioPalette.Resolve(view);
         foreach (var visualizer in new[] { StripVisualizer, PlayerVisualizer, HeaderVisualizer })
             visualizer.Apply(custom, palette);
+        SidebarVisualizerView.Apply(custom.Visualizer == VisualizerMode.Off
+            ? custom with { Visualizer = VisualizerMode.Spectrum } : custom, palette);
         visualizerTimer.Interval = TimeSpan.FromSeconds(1d / custom.FrameRate);
         HeaderBackdrop.SetCorner(custom.CornerRadius);
         PlayerBackdrop.SetCorner(custom.CornerRadius);
@@ -116,6 +132,8 @@ public partial class MainWindow
         QueuePanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         SetNavSelection(QueueButton, open);
         UpdatePanelWidths();
+        UpdateSidebarLyrics();
+        UpdateAnalysis();
     }
 
     private void UpdatePanelWidths()
@@ -166,7 +184,8 @@ public partial class MainWindow
     private void UpdateAnalysis()
     {
         var view = Appearance;
-        if (view.Studio.Visualizer == VisualizerMode.Off || view.ReduceMotion || WindowState == WindowState.Minimized)
+        var sidebarVisual = QueuePanel.IsVisible && SidebarVisualizerSection.IsVisible;
+        if ((view.Studio.Visualizer == VisualizerMode.Off && !sidebarVisual) || view.ReduceMotion || WindowState == WindowState.Minimized)
         {
             StopAnalysis();
             visualizerTimer.Stop();
@@ -191,6 +210,8 @@ public partial class MainWindow
             HeaderVisualizer.Update(frame);
         if (PlayerVisualizer.IsVisible)
             PlayerVisualizer.Update(frame);
+        if (SidebarVisualizerView.IsVisible)
+            SidebarVisualizerView.Update(frame);
     }
 
     private void StopAnalysis()

@@ -3,7 +3,7 @@
   <Package Name="NovaStream Desktop" Manufacturer="NovaStream" Language="1033"
            Version="$(Version)" UpgradeCode="{C403DEAF-171A-4B04-AD8A-2898B7608F7E}"
            Scope="perMachine" InstallerVersion="500">
-    <MajorUpgrade Schedule="afterInstallInitialize"
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
                   DowngradeErrorMessage="A newer version of NovaStream Desktop is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="mszip" />
     <Icon Id="NovaStreamIcon.exe" SourceFile="$(PublishDir)\NovaStream.Desktop.exe" />

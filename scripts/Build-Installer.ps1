@@ -3,10 +3,11 @@ param(
     [ValidateSet('x64', 'arm64')]
     [string]$Architecture = 'x64',
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string]$Version = '2.1.2',
+    [string]$Version = '2.2.1',
     [string]$DotNet = 'dotnet',
     [string]$Wix = 'wix',
-    [switch]$Bootstrap
+    [switch]$Bootstrap,
+    [switch]$NoRestore
 )
 
 $ErrorActionPreference = 'Stop'
@@ -93,6 +94,7 @@ try {
         'publish', $project, '-c', 'Release', '-r', "win-$Architecture", '--self-contained',
         '--output', $publish, "-p:Version=$Version", '-p:DebugType=None', '-p:DebugSymbols=false'
     )
+    if ($NoRestore) { $publishArgs += '--no-restore' }
     & $DotNet @publishArgs
     if ($LASTEXITCODE -ne 0) { throw "Application publish failed ($LASTEXITCODE)." }
 

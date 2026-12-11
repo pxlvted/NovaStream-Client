@@ -52,6 +52,10 @@ internal sealed record StudioPreferences
     public PlayerDock PlayerDock { get; init; }
     public TrackLayout TrackLayout { get; init; }
     public bool QueueOpen { get; init; }
+    public bool ExpandedSidebar { get; init; }
+    public bool SidebarVisualizer { get; init; } = true;
+    public bool SidebarLyrics { get; init; } = true;
+    public bool SidebarQueue { get; init; } = true;
     public bool ShowHeader { get; init; } = true;
     public bool ShowAlbumColumn { get; init; } = true;
     public bool ShowDurationColumn { get; init; } = true;
@@ -96,7 +100,7 @@ internal sealed record StudioPreferences
             VisualizerSmoothing = Math.Clamp(VisualizerSmoothing, 0, 95), VisualizerOpacity = Math.Clamp(VisualizerOpacity, 0, 100),
             VisualizerGap = Math.Clamp(VisualizerGap, 0, 75), VisualizerHeight = Math.Clamp(VisualizerHeight, 30, 130),
             FrameRate = Math.Clamp(FrameRate, 15, 60), LibrarySide = Valid(LibrarySide), QueueSide = Valid(QueueSide, PanelSide.Right),
-            PlayerDock = Valid(PlayerDock), TrackLayout = Valid(TrackLayout), QueueWidth = Math.Clamp(QueueWidth, 160, 330),
+            PlayerDock = Valid(PlayerDock), TrackLayout = Valid(TrackLayout), QueueWidth = Math.Clamp(QueueWidth, 160, 420),
             PanelOpacity = Math.Clamp(PanelOpacity, 15, 100), Spacing = Math.Clamp(Spacing, 0, 20), CornerRadius = Math.Clamp(CornerRadius, 0, 28),
             CoverSize = Math.Clamp(CoverSize, 105, 210), TextSize = Math.Clamp(TextSize, 12, 19), Font = Valid(Font),
             IconSet = Valid(IconSet), ButtonLook = Valid(ButtonLook), ButtonHeight = Math.Clamp(ButtonHeight, 26, 49),

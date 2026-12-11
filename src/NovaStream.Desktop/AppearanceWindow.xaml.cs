@@ -307,12 +307,17 @@ public partial class AppearanceWindow : Window
             (PanelSide.Left, "Left"), (PanelSide.Right, "Right"));
         Choice("Queue side", Settings.Studio.QueueSide, value => Edit(look => look with { QueueSide = value }),
             (PanelSide.Left, "Left"), (PanelSide.Right, "Right"));
+        Toggle("Expanded sidebar", Settings.Studio.ExpandedSidebar, value => Edit(look => look with { ExpandedSidebar = value }));
+        Toggle("Sidebar visualizer", Settings.Studio.SidebarVisualizer, value => Edit(look => look with { SidebarVisualizer = value }));
+        Toggle("Sidebar lyrics", Settings.Studio.SidebarLyrics, value => Edit(look => look with { SidebarLyrics = value }));
+        Toggle("Sidebar queue", Settings.Studio.SidebarQueue, value => Edit(look => look with { SidebarQueue = value }));
+        Note("When lyrics are enabled, the player sends track details to LRCLIB to find a match.");
         Choice("Player position", Settings.Studio.PlayerDock, value => Edit(look => look with { PlayerDock = value }),
             (PlayerDock.Bottom, "Bottom"), (PlayerDock.Top, "Top"));
-        Toggle("Open the queue on sign-in", Settings.Studio.QueueOpen, value => Edit(look => look with { QueueOpen = value }));
+        Toggle("Open the sidebar on sign-in", Settings.Studio.QueueOpen, value => Edit(look => look with { QueueOpen = value }));
         Toggle("Show the page header", Settings.Studio.ShowHeader, value => Edit(look => look with { ShowHeader = value }));
         Dial("Library width", Settings.SidebarWidth, 180, 320, 5, " px", value => Change(Settings with { SidebarWidth = value }));
-        Dial("Queue width", Settings.Studio.QueueWidth, 160, 330, 5, " px", value => Edit(look => look with { QueueWidth = value }));
+        Dial("Sidebar width", Settings.Studio.QueueWidth, 160, 420, 5, " px", value => Edit(look => look with { QueueWidth = value }));
         Dial("Panel spacing", Settings.Studio.Spacing, 0, 20, 1, " px", value => Edit(look => look with { Spacing = value }));
         Dial("Panel corner radius", Settings.Studio.CornerRadius, 0, 28, 1, " px", value => Edit(look => look with { CornerRadius = value }));
         Section("Tracks and typography");

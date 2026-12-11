@@ -422,6 +422,7 @@ public partial class MainWindow
         QueueList.ItemsSource = queue;
         QueueList.SelectedIndex = queueIndex;
         QueueCount.Text = queue.Length == 1 ? "1 track" : $"{queue.Length} tracks";
+        UpdateSidebarLyrics();
         UpdateFavorite();
         UpdatePlaybackControls();
     }
