@@ -45,6 +45,7 @@ public partial class MainWindow
         EqualizerEnabled.IsChecked = settings.Equalizer.Enabled;
         UpdateEqualizerPresets(settings.Equalizer.SelectedPreset);
         SetEqualizerSliders(settings.Equalizer.Gains);
+        SetEqualizerPreamp(settings.Equalizer.PreampDb);
         updatingEqualizer = false;
         equalizerSaveTimer.Tick += (_, _) => { equalizerSaveTimer.Stop(); SaveSettings(); };
     }
@@ -79,6 +80,12 @@ public partial class MainWindow
             ((TextBlock)equalizerSliders[i].Tag).Text = $"{gains[i]:+0.#;-0.#;0} dB";
         }
         EqualizerResponse.Update(gains);
+    }
+
+    private void SetEqualizerPreamp(double value)
+    {
+        EqualizerPreamp.Value = value;
+        EqualizerPreampValue.Text = $"{value:+0.#;-0.#;0} dB";
     }
 
     private void ApplyEqualizerSettings(EqualizerSettings next)
@@ -127,8 +134,9 @@ public partial class MainWindow
         }
         updatingEqualizer = true;
         SetEqualizerSliders(preset.Gains);
+        SetEqualizerPreamp(preset.PreampDb);
         updatingEqualizer = false;
-        ApplyEqualizerSettings(settings.Equalizer with { Gains = preset.Gains.ToArray(), SelectedPreset = name });
+        ApplyEqualizerSettings(settings.Equalizer with { Gains = preset.Gains.ToArray(), PreampDb = preset.PreampDb, SelectedPreset = name });
         UpdateEqualizerPresets(name);
         EqualizerPresetName.Text = name;
     }
@@ -143,6 +151,15 @@ public partial class MainWindow
         DeleteEqualizerPreset.IsEnabled = false;
         EqualizerResponse.Update(gains);
         ApplyEqualizerSettings(settings.Equalizer with { Gains = gains, SelectedPreset = "Custom" });
+    }
+
+    private void EqualizerPreampChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        EqualizerPreampValue.Text = $"{e.NewValue:+0.#;-0.#;0} dB";
+        if (updatingEqualizer) return;
+        EqualizerPresetLabel.Text = "Custom";
+        DeleteEqualizerPreset.IsEnabled = false;
+        ApplyEqualizerSettings(settings.Equalizer with { PreampDb = e.NewValue, SelectedPreset = "Custom" });
     }
 
     private void SaveEqualizerPresetClicked(object sender, RoutedEventArgs e)
@@ -161,7 +178,7 @@ public partial class MainWindow
             ShowStatus("You can save up to 30 equaliser presets.", error: true);
             return;
         }
-        presets.Add(new EqualizerPreset(name, equalizerSliders.Select(s => s.Value).ToArray()));
+        presets.Add(new EqualizerPreset(name, equalizerSliders.Select(s => s.Value).ToArray()) { PreampDb = EqualizerPreamp.Value });
         updatingEqualizer = true;
         ApplyEqualizerSettings(settings.Equalizer with { CustomPresets = presets.ToArray(), SelectedPreset = name });
         UpdateEqualizerPresets(name);

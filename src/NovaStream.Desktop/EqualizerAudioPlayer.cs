@@ -102,11 +102,12 @@ internal sealed class EqualizerSampleProvider : ISampleProvider
 
     internal void Set(EqualizerSettings settings)
     {
-        var gains = settings.Normalize().Gains;
+        var normalized = settings.Normalize();
+        var gains = normalized.Gains;
         lock (SyncRoot)
         {
-            enabled = settings.Enabled;
-            preamp = (float)Math.Pow(10, -Math.Max(0, gains.Max()) / 20d);
+            enabled = normalized.Enabled;
+            preamp = (float)Math.Pow(10, (normalized.PreampDb - Math.Max(0, gains.Max())) / 20d);
             filters = Enumerable.Range(0, WaveFormat.Channels).Select(_ =>
                 EqualizerSettings.Frequencies.Select((frequency, i) =>
                     BiQuadFilter.PeakingEQ(WaveFormat.SampleRate, Math.Min(frequency, WaveFormat.SampleRate * .45f), 1f, (float)gains[i])).ToArray()).ToArray();

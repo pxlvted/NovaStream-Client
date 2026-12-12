@@ -1,6 +1,9 @@
 namespace NovaStream.Desktop;
 
-internal sealed record EqualizerPreset(string Name, double[] Gains);
+internal sealed record EqualizerPreset(string Name, double[] Gains)
+{
+    public double PreampDb { get; init; }
+}
 
 internal sealed record EqualizerSettings
 {
@@ -17,18 +20,22 @@ internal sealed record EqualizerSettings
 
     public bool Enabled { get; init; } = true;
     public double[] Gains { get; init; } = new double[Frequencies.Length];
+    public double PreampDb { get; init; }
     public string SelectedPreset { get; init; } = "Flat";
     public EqualizerPreset[] CustomPresets { get; init; } = [];
 
     internal EqualizerSettings Normalize() => this with
     {
         Gains = NormalizeGains(Gains),
+        PreampDb = NormalizePreamp(PreampDb),
         SelectedPreset = string.IsNullOrWhiteSpace(SelectedPreset) ? "Flat" : SelectedPreset.Trim(),
         CustomPresets = (CustomPresets ?? []).Where(p => p is { Name.Length: > 0 and <= 40 })
-            .Take(30).Select(p => p with { Gains = NormalizeGains(p.Gains) }).ToArray()
+            .Take(30).Select(p => p with { Gains = NormalizeGains(p.Gains), PreampDb = NormalizePreamp(p.PreampDb) }).ToArray()
     };
 
     internal static double[] NormalizeGains(double[]? gains) => Enumerable.Range(0, Frequencies.Length)
         .Select(i => gains is not null && i < gains.Length && double.IsFinite(gains[i]) ? Math.Clamp(gains[i], -12, 12) : 0)
         .ToArray();
+
+    internal static double NormalizePreamp(double value) => double.IsFinite(value) ? Math.Clamp(value, -12, 12) : 0;
 }
