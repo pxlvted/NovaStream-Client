@@ -6,6 +6,32 @@
         Title="NovaStream" Icon="Assets/NovaStream.ico" Width="1280" Height="840" MinWidth="850" MinHeight="590"
         WindowStartupLocation="CenterScreen" Loaded="WindowLoaded" PreviewKeyDown="WindowKeyDown">
   <Window.Resources>
+    <Style x:Key="EqualizerBandSlider" TargetType="Slider">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Grid Width="32" Height="142" Background="Transparent">
+              <Border Width="3" CornerRadius="2" Background="{DynamicResource BorderBrush}" HorizontalAlignment="Center" Margin="0,5" />
+              <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="False">
+                <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                  <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent" /></ControlTemplate></RepeatButton.Template>
+                </RepeatButton></Track.DecreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb Width="16" Height="16">
+                    <Thumb.Template><ControlTemplate TargetType="Thumb">
+                      <Border Background="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource PanelBrush}" BorderThickness="3" CornerRadius="8" />
+                    </ControlTemplate></Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+                <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                  <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent" /></ControlTemplate></RepeatButton.Template>
+                </RepeatButton></Track.IncreaseRepeatButton>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <DataTemplate x:Key="TrackRow">
       <Grid MinHeight="{DynamicResource TrackHeight}" Margin="5,1">
         <Grid.ColumnDefinitions>
@@ -354,6 +380,9 @@
             </Grid>
           </StackPanel>
           <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0">
+            <Button x:Name="EqualizerButton" Click="EqualizerClicked" Style="{StaticResource Quiet}" ToolTip="Equaliser" AutomationProperties.Name="Open equaliser">
+              <local:StudioIcon Key="Equalizer" />
+            </Button>
             <Button x:Name="QueueButton" Click="QueueClicked" Style="{StaticResource Quiet}" ToolTip="Show queue" AutomationProperties.Name="Show queue">
               <local:StudioIcon Key="Queue" />
             </Button>
@@ -365,6 +394,54 @@
             </Grid>
           </Grid>
         </Grid>
+      </Border>
+      <Border x:Name="EqualizerOverlay" Grid.RowSpan="2" Grid.ColumnSpan="3" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+              Width="470" MaxHeight="470" Margin="0,0,0,82" Padding="20" Visibility="Collapsed" Panel.ZIndex="20"
+              Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="16">
+        <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="8" Opacity=".35" /></Border.Effect>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,16">
+              <Button DockPanel.Dock="Right" Click="EqualizerClicked" Style="{StaticResource Quiet}" Padding="5" ToolTip="Close equaliser"
+                      AutomationProperties.Name="Close equaliser"><local:StudioIcon Key="Close" /></Button>
+              <CheckBox x:Name="EqualizerEnabled" DockPanel.Dock="Right" Content="On" VerticalAlignment="Center" Margin="0,0,10,0"
+                        Checked="EqualizerEnabledChanged" Unchecked="EqualizerEnabledChanged" AutomationProperties.Name="Enable equaliser" />
+              <StackPanel><TextBlock Text="Equaliser" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource HeadingBrush}" />
+                <TextBlock Text="TUNE YOUR SOUND" Style="{StaticResource Muted}" FontSize="10" FontWeight="SemiBold" /></StackPanel>
+            </DockPanel>
+            <TextBlock Text="PRESET" Style="{StaticResource Muted}" FontSize="10" FontWeight="SemiBold" Margin="2,0,0,5" />
+            <Button x:Name="EqualizerPresetButton" Click="EqualizerPresetMenuClicked" Style="{StaticResource Nav}" HorizontalContentAlignment="Stretch"
+                    Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="12,8"
+                    AutomationProperties.Name="Choose equaliser preset">
+              <DockPanel><TextBlock DockPanel.Dock="Right" Text="⌄" FontSize="18" Foreground="{DynamicResource MutedBrush}" />
+                <TextBlock x:Name="EqualizerPresetLabel" Text="Flat" FontWeight="SemiBold" /></DockPanel>
+            </Button>
+            <Border x:Name="EqualizerPresetMenu" Visibility="Collapsed" MaxHeight="150" Margin="0,4,0,0" Padding="4"
+                    Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8">
+              <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="EqualizerPresetItems" /></ScrollViewer>
+            </Border>
+            <Border Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12"
+                    Margin="0,15,0,0" Padding="12,11">
+              <StackPanel>
+                <Grid Height="14" Margin="0,0,0,2"><TextBlock Text="BASS" Style="{StaticResource Muted}" FontSize="9" />
+                  <TextBlock Text="MID" Style="{StaticResource Muted}" FontSize="9" HorizontalAlignment="Center" />
+                  <TextBlock Text="TREBLE" Style="{StaticResource Muted}" FontSize="9" HorizontalAlignment="Right" /></Grid>
+                <Grid Height="185">
+                  <local:EqualizerCurve x:Name="EqualizerResponse" Height="142" VerticalAlignment="Top" />
+                  <Grid x:Name="EqualizerBands" />
+                </Grid>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="SAVE A PRESET" Style="{StaticResource Muted}" FontSize="10" FontWeight="SemiBold" Margin="2,13,0,0" />
+            <DockPanel Margin="0,5,0,0">
+              <Button x:Name="DeleteEqualizerPreset" DockPanel.Dock="Right" Click="DeleteEqualizerPresetClicked" Style="{StaticResource Quiet}"
+                      Content="Delete" ToolTip="Delete selected custom preset" />
+              <Button DockPanel.Dock="Right" Click="SaveEqualizerPresetClicked" Style="{StaticResource Primary}" Content="Save preset" Margin="6,0,0,0" />
+              <TextBox x:Name="EqualizerPresetName" MaxLength="40" MinWidth="150" VerticalAlignment="Center" AutomationProperties.Name="Custom preset name"
+                       ToolTip="Name for a custom preset" />
+            </DockPanel>
+          </StackPanel>
+        </ScrollViewer>
       </Border>
     </Grid>
   </Grid>

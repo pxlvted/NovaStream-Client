@@ -32,6 +32,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         InitializePlayer();
+        InitializeEqualizer();
         InitializeVisuals();
         ApplyAppearance();
         SystemEvents.UserPreferenceChanged += WindowsPreferenceChanged;
@@ -234,6 +235,14 @@ public partial class MainWindow : Window
 
     private void WindowKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape && EqualizerOverlay.Visibility == Visibility.Visible)
+        {
+            EqualizerOverlay.Visibility = Visibility.Collapsed;
+            EqualizerPresetMenu.Visibility = Visibility.Collapsed;
+            SetNavSelection(EqualizerButton, false);
+            e.Handled = true;
+            return;
+        }
         if (Keyboard.Modifiers == ModifierKeys.Control)
         {
             switch (e.Key)
@@ -331,7 +340,8 @@ public partial class MainWindow : Window
     }
 
     private static bool IsExpected(Exception error) => error is NovaApiException or HttpRequestException or IOException or
-        UnauthorizedAccessException or OperationCanceledException or JsonException or InvalidOperationException or NotSupportedException;
+        UnauthorizedAccessException or OperationCanceledException or JsonException or InvalidOperationException or NotSupportedException or
+        COMException or NAudio.MmException;
 
     private static string ErrorMessage(Exception error) => error switch
     {

@@ -25,6 +25,7 @@ internal sealed record DesktopSettings
     public Dictionary<string, double> ServerVolumes { get; init; } = [];
     public StudioPreferences Studio { get; init; } = new();
     public StudioPreset[] Presets { get; init; } = [];
+    public EqualizerSettings Equalizer { get; init; } = new();
 
     internal static bool IsAccent(string value) => Regex.IsMatch(value, @"\A#[0-9a-fA-F]{6}\z");
 
@@ -45,6 +46,7 @@ internal sealed record DesktopSettings
                 SidebarWidth = Math.Clamp(settings.SidebarWidth, 180, 320),
                 ServerVolumes = settings.ServerVolumes ?? [],
                 Studio = (settings.Studio ?? new()).Normalize(),
+                Equalizer = (settings.Equalizer ?? new()).Normalize(),
                 Presets = (settings.Presets ?? []).Where(preset => preset is { Name.Length: > 0 and <= 50, Studio: not null })
                     .Take(50).Select(preset => preset with
                     {

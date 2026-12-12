@@ -26,6 +26,7 @@ internal static class StudioIcons
         ["Next"] = ("Next track", "\uE893", "⏭", "Next"),
         ["Repeat"] = ("Repeat", "\uE8EE", "↻", "Repeat"),
         ["Queue"] = ("Queue", "\uE8FD", "☰", "Queue"),
+        ["Equalizer"] = ("Equaliser", "\uE9E9", "≋", "EQ"),
         ["Volume"] = ("Volume", "\uE767", "♪", "Vol"),
         ["Favorite"] = ("Favorite", "\uEB51", "♡", "Like"),
         ["Favorited"] = ("Favorited", "\uEB52", "♥", "Liked")

@@ -18,7 +18,7 @@ public partial class MainWindow
     private readonly DispatcherTimer seekTimer = new() { Interval = TimeSpan.FromMilliseconds(140) };
     private readonly DispatcherTimer volumeTimer = new() { Interval = TimeSpan.FromMilliseconds(700) };
     private CancellationTokenSource? playbackRequest;
-    private MediaPlayer? audio;
+    private EqualizerAudioPlayer? audio;
     private Track[] queue = [];
     private int queueIndex = -1;
     private bool playing;
@@ -42,8 +42,8 @@ public partial class MainWindow
         seekTimer.Tick += (_, _) =>
         {
             seekTimer.Stop();
-            if (audio is { NaturalDuration.HasTimeSpan: true } player)
-                player.Position = TimeSpan.FromSeconds(Math.Min(Seek.Value, player.NaturalDuration.TimeSpan.TotalSeconds));
+            if (audio is { HasDuration: true } player)
+                player.Position = TimeSpan.FromSeconds(Math.Min(Seek.Value, player.Duration.TotalSeconds));
         };
         volumeTimer.Tick += (_, _) => { volumeTimer.Stop(); SaveSettings(); };
 
@@ -121,7 +121,7 @@ public partial class MainWindow
 
     private void SeekChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (settingSeek || audio is not { NaturalDuration.HasTimeSpan: true })
+        if (settingSeek || audio is not { HasDuration: true })
             return;
         PositionLabel.Text = Track.FormatDuration(e.NewValue);
         seekTimer.Stop();
@@ -207,7 +207,7 @@ public partial class MainWindow
             return;
         if (audio is null && queue.Length > 0)
             await OpenQueueTrackAsync(Math.Max(0, queueIndex));
-        else if (audio?.NaturalDuration.HasTimeSpan == true && audio.Position >= audio.NaturalDuration.TimeSpan - TimeSpan.FromMilliseconds(150))
+        else if (audio?.HasDuration == true && audio.Position >= audio.Duration - TimeSpan.FromMilliseconds(150))
         {
             audio.Position = TimeSpan.Zero;
             SetPlaying(true);
@@ -317,39 +317,31 @@ public partial class MainWindow
             var source = await streams.OpenAsync(current, prepared.PlayableId!.Value, token);
             token.ThrowIfCancellationRequested();
 
-            var player = new MediaPlayer { Volume = Volume.Value };
+            var player = new EqualizerAudioPlayer(source, Volume.Value, settings.Equalizer);
             audio = player;
-            player.MediaOpened += (_, _) =>
+            player.Ended += (_, _) => Dispatcher.BeginInvoke(async () =>
             {
-                if (token.IsCancellationRequested || !ReferenceEquals(audio, player))
-                    return;
-                loadingTrack = false;
-                NowDetail.Text = prepared.Artist;
-                NowCover.SourcePath = prepared.Art;
-                UpdateBackdropArtwork();
-                if (player.NaturalDuration.HasTimeSpan)
-                    player.Position = TimeSpan.FromSeconds(Math.Clamp(position, 0,
-                        Math.Max(0, player.NaturalDuration.TimeSpan.TotalSeconds - .25)));
-                SetPlaying(autoplay);
-                UpdateAnalysis();
-                TickPlayback();
-                _ = PrepareNextTrackAsync(current, queue, index, token);
-            };
-            player.MediaEnded += async (_, _) =>
+                if (ReferenceEquals(audio, player)) await AdvanceAsync();
+            });
+            player.Failed += (_, _) => Dispatcher.BeginInvoke(() =>
             {
-                if (ReferenceEquals(audio, player))
-                    await AdvanceAsync();
-            };
-            player.MediaFailed += (_, _) =>
-            {
-                if (!ReferenceEquals(audio, player))
-                    return;
+                if (!ReferenceEquals(audio, player)) return;
                 CloseAudio();
                 NowDetail.Text = "Playback unavailable";
                 ShowStatus("Windows could not play this track. Check the server connection and try again.", error: true);
                 UpdatePlaybackControls();
-            };
-            player.Open(source);
+            });
+            loadingTrack = false;
+            NowDetail.Text = prepared.Artist;
+            NowCover.SourcePath = prepared.Art;
+            UpdateBackdropArtwork();
+            if (player.HasDuration)
+                player.Position = TimeSpan.FromSeconds(Math.Clamp(position, 0,
+                    Math.Max(0, player.Duration.TotalSeconds - .25)));
+            SetPlaying(autoplay);
+            UpdateAnalysis();
+            TickPlayback();
+            _ = PrepareNextTrackAsync(current, queue, index, token);
             UpdateQueue();
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
@@ -449,14 +441,14 @@ public partial class MainWindow
             taskbarPrevious!.IsEnabled = PreviousButton.IsEnabled;
             taskbarNext!.IsEnabled = NextButton.IsEnabled;
         }
-        Seek.IsEnabled = audio is { NaturalDuration.HasTimeSpan: true };
+        Seek.IsEnabled = audio is { HasDuration: true };
     }
 
     private void TickPlayback()
     {
-        if (audio is { NaturalDuration.HasTimeSpan: true } player && !seekTimer.IsEnabled)
+        if (audio is { HasDuration: true } player && !seekTimer.IsEnabled)
         {
-            var duration = player.NaturalDuration.TimeSpan.TotalSeconds;
+            var duration = player.Duration.TotalSeconds;
             var position = player.Position.TotalSeconds;
             settingSeek = true;
             Seek.Maximum = Math.Max(1, duration);
@@ -538,7 +530,7 @@ public partial class MainWindow
         var old = audio;
         audio = null;
         StopAnalysis();
-        old?.Close();
+        old?.Dispose();
         streams.CloseTrack();
         loadingTrack = false;
         playing = false;
@@ -557,6 +549,9 @@ public partial class MainWindow
         syncPlayback = null;
         repeat = false;
         SetQueueVisible(false);
+        EqualizerOverlay.Visibility = Visibility.Collapsed;
+        EqualizerPresetMenu.Visibility = Visibility.Collapsed;
+        SetNavSelection(EqualizerButton, false);
         SetNavSelection(RepeatButton, false);
         NowCover.SourcePath = null;
         UpdateBackdropArtwork();
@@ -572,6 +567,11 @@ public partial class MainWindow
         DisposeVisuals();
         seekTimer.Stop();
         volumeTimer.Stop();
+        if (equalizerSaveTimer.IsEnabled)
+        {
+            equalizerSaveTimer.Stop();
+            SaveSettings();
+        }
         windowSource?.RemoveHook(HandleMediaKeys);
         await streams.DisposeAsync();
     }

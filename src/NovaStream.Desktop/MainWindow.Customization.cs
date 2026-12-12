@@ -191,7 +191,7 @@ public partial class MainWindow
             visualizerTimer.Stop();
             return;
         }
-        if (audio is { Source: { } source, NaturalDuration.HasTimeSpan: true } player && playing && analyzerSource != source)
+        if (audio is { Source: { } source, HasDuration: true } player && playing && analyzerSource != source)
         {
             StopAnalysis();
             analyzerSource = source;
