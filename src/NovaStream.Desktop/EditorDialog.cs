@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 
 namespace NovaStream.Desktop;
 
@@ -56,28 +55,5 @@ internal sealed class EditorDialog : Window
         UpdateSubmit();
         dialog.Loaded += (_, _) => { inputs[0].Focus(); inputs[0].SelectAll(); };
         return dialog.ShowDialog() == true ? inputs.Select(input => input.Text.Trim()).ToArray() : null;
-    }
-
-    internal static Playlist? PickPlaylist(Window owner, Playlist[] playlists)
-    {
-        var dialog = new EditorDialog(owner, "Add to playlist", "Continue");
-        var choices = playlists.Append(new Playlist { Name = "＋  Create a playlist" }).ToArray();
-        var list = new ListBox
-        {
-            ItemsSource = choices, DisplayMemberPath = nameof(Playlist.Name), SelectedIndex = 0,
-            MaxHeight = 280, Style = (Style)dialog.FindResource("TrackList")
-        };
-        list.MouseDoubleClick += (_, _) => { if (list.SelectedItem is not null) dialog.DialogResult = true; };
-        list.KeyDown += (_, e) =>
-        {
-            if (e.Key == Key.Enter && list.SelectedItem is not null)
-            {
-                e.Handled = true;
-                dialog.DialogResult = true;
-            }
-        };
-        dialog.fields.Children.Add(list);
-        dialog.Loaded += (_, _) => list.Focus();
-        return dialog.ShowDialog() == true ? list.SelectedItem as Playlist : null;
     }
 }

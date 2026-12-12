@@ -466,22 +466,22 @@ public partial class MainWindow
         if (api is not { } current || session is null)
             return;
         var token = session.Token;
-        var target = EditorDialog.PickPlaylist(this, playlists);
-        if (target is null)
+        var choice = PlaylistPickerDialog.Pick(this, track, playlists);
+        if (choice is null)
             return;
-        if (target.Id == 0)
+        var target = choice.Playlist;
+        if (target is null)
         {
-            var input = EditorDialog.Ask(this, "Create playlist", "Create", ("Name", "", 60));
-            if (input is null)
-                return;
-            var reply = await current.SendAsync<PlaylistResponse>(HttpMethod.Post, "/playlists", new { name = input[0] }, token);
+            ShowStatus($"Creating playlist “{choice.NewPlaylistName}”…");
+            var reply = await current.SendAsync<PlaylistResponse>(HttpMethod.Post, "/playlists", new { name = choice.NewPlaylistName }, token);
             target = reply.Playlist;
         }
+        ShowStatus($"Adding “{track.Name}” to {target.Name}…");
         await current.SendAsync(HttpMethod.Post, $"/playlists/{target.Id}/tracks", track.ServerData(), token);
         await LoadPlaylistsAsync(current, token);
         if (currentPlaylist?.Id == target.Id)
             await RefreshPageAsync();
-        ShowStatus($"Added to {target.Name}.");
+        ShowStatus($"Added “{track.Name}” to {target.Name}.");
     }
 
     private async Task RemoveFromPlaylistAsync(Playlist playlist, Track track)
