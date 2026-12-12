@@ -9,6 +9,7 @@ internal sealed class EqualizerAudioPlayer : IDisposable
     private readonly MediaFoundationReader reader;
     private readonly WasapiOut output;
     private readonly EqualizerSampleProvider equalizer;
+    private readonly VolumeSampleProvider volumeProvider;
     private bool disposed;
 
     internal Uri Source { get; }
@@ -29,8 +30,8 @@ internal sealed class EqualizerAudioPlayer : IDisposable
     }
     internal double Volume
     {
-        get => output.Volume;
-        set => output.Volume = (float)Math.Clamp(value, 0, 1);
+        get => volumeProvider.Volume;
+        set => volumeProvider.Volume = (float)Math.Clamp(value, 0, 1);
     }
 
     internal event EventHandler? Ended;
@@ -46,11 +47,11 @@ internal sealed class EqualizerAudioPlayer : IDisposable
         try
         {
             equalizer = new EqualizerSampleProvider(reader.ToSampleProvider(), settings);
+            volumeProvider = new VolumeSampleProvider(equalizer) { Volume = (float)Math.Clamp(volume, 0, 1) };
             output = new WasapiOut();
             try
             {
-                output.Init(new SampleToWaveProvider(equalizer));
-                output.Volume = (float)volume;
+                output.Init(new SampleToWaveProvider(volumeProvider));
                 output.PlaybackStopped += (_, e) =>
                 {
                     if (disposed) return;
